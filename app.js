@@ -29,3 +29,33 @@ button.addEventListener("click", () => {
 });
 
 showCollection();
+
+const coinsText = document.getElementById("coins");
+const bonus = document.getElementById("bonus");
+const today = new Date().toDateString();
+let coins = Number(localStorage.getItem("coins") ?? 50);
+
+function update() {
+  coinsText.textContent = coins;
+  localStorage.setItem("coins", coins);
+  bonus.disabled = localStorage.getItem("bonusDay") === today;
+}
+
+bonus.addEventListener("click", () => {
+  coins += 50;
+  localStorage.setItem("bonusDay", today);
+  update();
+});
+
+// срабатывает раньше прокрутки и берёт плату за сундук
+button.addEventListener("click", (e) => {
+  if (coins < 10) {
+    e.stopImmediatePropagation();
+    result.textContent = "Мало жемчужин 🦪";
+    return;
+  }
+  coins -= 10;
+  update();
+}, true);
+
+update();
