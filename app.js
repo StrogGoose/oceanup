@@ -1,61 +1,160 @@
-const items = ["🐚 Ракушка", "🐠 Рыбка", "🐙 Осьминог", "🐬 Дельфин", "🦈 Акула"];
-const button = document.getElementById("open");
-const result = document.getElementById("result");
-const collection = document.getElementById("collection");
-const saved = JSON.parse(localStorage.getItem("oceanup") || "{}");
+const tg = window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
 
-const random = () => items[Math.floor(Math.random() * items.length)];
+const $ = (id) => document.getElementById(id);
+const load = (key, fallback) => JSON.parse(localStorage.getItem(key)) ?? fallback;
+const save = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+const today = new Date().toDateString();
 
-function showCollection() {
-  collection.innerHTML = Object.entries(saved)
-    .map(([name, count]) => `${name} × ${count}`)
-    .join("<br>") || "Пока пусто";
+// шанс выпадения задаётся весом: чем больше, тем чаще
+const items = [
+  { name: "🐚 Ракушка", type: "", weight: 30 },
+  { name: "🐠 Рыбка", type: "", weight: 25 },
+  { name: "🦀 Краб", type: "", weight: 18 },
+  { name: "🐙 Осьминог", type: "rare", weight: 12 },
+  { name: "🐢 Черепаха", type: "rare", weight: 8 },
+  { name: "🐬 Дельфин", type: "epic", weight: 4 },
+  { name: "🦈 Акула", type: "epic", weight: 2 },
+  { name: "🐋 Кит", type: "legend", weight: 1 },
+];
+
+const chests = [
+  { icon: "🪸", name: "Риф", price: 10, pool: items.slice(0, 5) },
+  { icon: "🌑", name: "Глубина", price: 30, pool: items.slice(2, 7) },
+  { icon: "⚓", name: "Затонувший корабль", price: 60, pool: items.slice(3) },
+];
+
+let coins = load("coins", 50);
+const owned = load("oceanup", {});
+let day = load("day", {});
+if (day.date !== today) day = { date: today, opened: 0, played: false, done: [] };
+const calendar = load("calendar", { count: 0, date: "" });
+
+function pick(pool) {
+  let n = Math.random() * pool.reduce((sum, i) => sum + i.weight, 0);
+  return pool.find((i) => (n -= i.weight) < 0) ?? pool[pool.length - 1];
 }
 
-button.addEventListener("click", () => {
-  button.disabled = true;
+function add(amount) {
+  coins += amount;
+  render();
+}
+
+function open(chest) {
+  if (coins < chest.price) return;
+  coins -= chest.price;
+  const win = pick(chest.pool);
+  owned[win.name] = (owned[win.name] || 0) + 1;
+  day.opened++;
+  render();
+
+  $("modal").hidden = false;
+  $("close").disabled = true;
   let steps = 0;
   const spin = setInterval(() => {
-    const item = random();
-    result.textContent = item;
-    if (++steps === 20) {
+    const item = ++steps < 18 ? pick(chest.pool) : win;
+    const [icon, name] = item.name.split(" ");
+    $("drop").textContent = icon;
+    $("dropName").textContent = name;
+    if (steps === 18) {
       clearInterval(spin);
-      saved[item] = (saved[item] || 0) + 1;
-      localStorage.setItem("oceanup", JSON.stringify(saved));
-      showCollection();
-      button.disabled = false;
+      $("close").disabled = false;
+      tg?.HapticFeedback?.notificationOccurred("success");
     }
-  }, 80);
-});
-
-showCollection();
-
-const coinsText = document.getElementById("coins");
-const bonus = document.getElementById("bonus");
-const today = new Date().toDateString();
-let coins = Number(localStorage.getItem("coins") ?? 50);
-
-function update() {
-  coinsText.textContent = coins;
-  localStorage.setItem("coins", coins);
-  bonus.disabled = localStorage.getItem("bonusDay") === today;
+  }, 90);
 }
 
-bonus.addEventListener("click", () => {
-  coins += 50;
-  localStorage.setItem("bonusDay", today);
-  update();
+function render() {
+  save("coins", coins);
+  save("oceanup", owned);
+  save("day", day);
+  save("calendar", calendar);
+  $("coins").textContent = coins;
+
+  $("chestList").replaceChildren(...chests.map((chest) => {
+    const card = document.createElement("button");
+    card.className = "card";
+    card.disabled = coins < chest.price;
+    card.innerHTML = `<span class="icon">${chest.icon}</span>${chest.name}<br>🦪 ${chest.price}`;
+    card.onclick = () => open(chest);
+    return card;
+  }));
+
+  $("collection").innerHTML = items.map((i) => {
+    const [icon, name] = i.name.split(" ");
+    const count = owned[i.name] || 0;
+    return `<div class="card ${i.type} ${count ? "" : "locked"}">
+      <span class="icon">${icon}</span>${name}<br>× ${count}</div>`;
+  }).join("");
+
+  const tasks = [
+    { id: "open", text: "Открой 3 сундука", ok: day.opened >= 3, reward: 20 },
+    { id: "play", text: "Сыграй в «Поймай рыбку»", ok: day.played, reward: 10 },
+    { id: "rare", text: "Найди 5 разных жителей", ok: Object.keys(owned).length >= 5, reward: 30 },
+  ];
+  $("taskList").replaceChildren(...tasks.map((task) => {
+    const row = document.createElement("div");
+    row.className = "task";
+    const claimed = day.done.includes(task.id);
+    row.innerHTML = `<span>${task.text}</span>
+      <button class="btn">${claimed ? "✓" : "+" + task.reward}</button>`;
+    const button = row.querySelector("button");
+    button.disabled = claimed || !task.ok;
+    button.onclick = () => { day.done.push(task.id); add(task.reward); };
+    return row;
+  }));
+
+  const rewards = [20, 25, 30, 35, 40, 50, 100];
+  if (calendar.count >= 7 && calendar.date !== today) calendar.count = 0;
+  $("calendar").replaceChildren(...rewards.map((reward, i) => {
+    const card = document.createElement("button");
+    const claimed = i < calendar.count;
+    const ready = i === calendar.count && calendar.date !== today;
+    card.className = "card " + (ready ? "legend" : claimed ? "" : "locked");
+    card.disabled = !ready;
+    card.innerHTML = `День ${i + 1}<span class="icon">${claimed ? "✅" : "🎁"}</span>🦪 ${reward}`;
+    card.onclick = () => { calendar.count++; calendar.date = today; add(reward); };
+    return card;
+  }));
+}
+
+// мини-игра
+const fish = $("fish");
+function moveFish() {
+  fish.style.left = Math.random() * 80 + "%";
+  fish.style.top = Math.random() * 80 + "%";
+}
+
+$("start").onclick = () => {
+  let left = 15;
+  $("start").disabled = true;
+  fish.hidden = false;
+  moveFish();
+  $("timer").textContent = `Осталось: ${left} с`;
+  const timer = setInterval(() => {
+    $("timer").textContent = `Осталось: ${--left} с`;
+    if (left % 2 === 0) moveFish();
+    if (left === 0) {
+      clearInterval(timer);
+      fish.hidden = true;
+      $("start").disabled = false;
+      day.played = true;
+      render();
+    }
+  }, 1000);
+};
+fish.onclick = () => { add(1); moveFish(); };
+
+$("close").onclick = () => ($("modal").hidden = true);
+
+document.querySelectorAll("nav button").forEach((button) => {
+  button.onclick = () => {
+    document.querySelectorAll("section, nav button").forEach((el) => el.classList.remove("active"));
+    button.classList.add("active");
+    $(button.dataset.tab).classList.add("active");
+    window.scrollTo(0, 0);
+  };
 });
 
-// срабатывает раньше прокрутки и берёт плату за сундук
-button.addEventListener("click", (e) => {
-  if (coins < 10) {
-    e.stopImmediatePropagation();
-    result.textContent = "Мало жемчужин 🦪";
-    return;
-  }
-  coins -= 10;
-  update();
-}, true);
-
-update();
+render();

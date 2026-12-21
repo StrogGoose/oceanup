@@ -5,15 +5,57 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OceanUP</title>
   <link rel="stylesheet" href="style.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
-  <h1>🌊 OceanUP</h1>
-  <h2>🦪 <span id="coins"></span></h2>
-<button id="bonus">Ежедневный бонус +50</button>
-  <div id="result">🧰</div>
-  <button id="open">Открыть сундук</button>
-  <h3>Моя коллекция</h3>
-  <div id="collection"></div>
+  <header>
+    <b>🌊 OceanUP</b>
+    <span class="balance">🦪 <span id="coins">0</span></span>
+  </header>
+
+  <main>
+    <section id="chests" class="active">
+      <h2>Сундуки</h2>
+      <div id="chestList" class="grid"></div>
+      <h3>Моя коллекция</h3>
+      <div id="collection" class="grid three"></div>
+    </section>
+
+    <section id="games">
+      <h2>Поймай рыбку</h2>
+      <p>15 секунд. Каждая пойманная рыбка даёт 1 жемчужину.</p>
+      <button id="start" class="btn">Начать</button>
+      <p id="timer"></p>
+      <div id="sea"><button id="fish" hidden>🐠</button></div>
+    </section>
+
+    <section id="tasks">
+      <h2>Задания</h2>
+      <div id="taskList"></div>
+    </section>
+
+    <section id="bonus">
+      <h2>Календарь приливов</h2>
+      <p>Заходи каждый день и забирай награду.</p>
+      <div id="calendar" class="grid three"></div>
+    </section>
+  </main>
+
+  <div id="modal" hidden>
+    <div class="box">
+      <div id="drop"></div>
+      <h3 id="dropName"></h3>
+      <button id="close" class="btn">Забрать</button>
+    </div>
+  </div>
+
+  <nav>
+    <button data-tab="games">🎮<br>Игры</button>
+    <button data-tab="chests" class="active">🧰<br>Сундуки</button>
+    <button data-tab="tasks">📋<br>Задания</button>
+    <button data-tab="bonus">🎁<br>Бонусы</button>
+  </nav>
+
   <script src="app.js"></script>
 </body>
 </html>
