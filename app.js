@@ -31,6 +31,26 @@ let day = load("day", {});
 if (day.date !== today) day = { date: today, opened: 0, played: false, done: [] };
 const calendar = load("calendar", { count: 0, date: "" });
 
+// уровни и продажа дубликатов
+const sellPrice = { "": 2, rare: 8, epic: 25, legend: 80 };
+let xp = load("xp", 0);
+
+const levelText = document.createElement("p");
+const sellButton = document.createElement("button");
+sellButton.className = "btn";
+$("chestList").before(levelText);
+$("collection").before(sellButton);
+
+// по одной копии каждого вида остаётся в коллекции
+const extra = () => items.reduce(
+  (sum, i) => sum + Math.max((owned[i.name] || 0) - 1, 0) * sellPrice[i.type], 0);
+
+sellButton.onclick = () => {
+  const total = extra();
+  items.forEach((i) => { if (owned[i.name] > 1) owned[i.name] = 1; });
+  add(total);
+};
+
 function pick(pool) {
   let n = Math.random() * pool.reduce((sum, i) => sum + i.weight, 0);
   return pool.find((i) => (n -= i.weight) < 0) ?? pool[pool.length - 1];
@@ -47,6 +67,7 @@ function open(chest) {
   const win = pick(chest.pool);
   owned[win.name] = (owned[win.name] || 0) + 1;
   day.opened++;
+  xp++;
   render();
 
   $("modal").hidden = false;
@@ -71,6 +92,10 @@ function render() {
   save("day", day);
   save("calendar", calendar);
   $("coins").textContent = coins;
+  save("xp", xp);
+  levelText.textContent = `⭐ Уровень ${Math.floor(xp / 5) + 1} · до следующего сундуков: ${5 - (xp % 5)}`;
+  sellButton.textContent = `Продать дубликаты +${extra()} 🦪`;
+  sellButton.disabled = extra() === 0;
 
   $("chestList").replaceChildren(...chests.map((chest) => {
     const card = document.createElement("button");
