@@ -12,17 +12,29 @@ const items = [
   { name: "🐚 Ракушка", type: "", weight: 30 },
   { name: "🐠 Рыбка", type: "", weight: 25 },
   { name: "🦀 Краб", type: "", weight: 18 },
+  { name: "🐡 Фугу", type: "", weight: 16 },
+  { name: "🐧 Пингвин", type: "", weight: 16 },
   { name: "🐙 Осьминог", type: "rare", weight: 12 },
+  { name: "🦑 Кальмар", type: "rare", weight: 10 },
+  { name: "⛄ Снеговик", type: "rare", weight: 10 },
   { name: "🐢 Черепаха", type: "rare", weight: 8 },
+  { name: "🦞 Лобстер", type: "rare", weight: 8 },
+  { name: "🪼 Медуза", type: "epic", weight: 5 },
   { name: "🐬 Дельфин", type: "epic", weight: 4 },
+  { name: "🦭 Тюлень", type: "epic", weight: 4 },
   { name: "🦈 Акула", type: "epic", weight: 2 },
   { name: "🐋 Кит", type: "legend", weight: 1 },
+  { name: "🧜‍♀️ Русалка", type: "legend", weight: 0.5 },
 ];
 
+// собираем содержимое сундука по эмодзи
+const pool = (...icons) => items.filter((i) => icons.includes(i.name.split(" ")[0]));
+
 const chests = [
-  { icon: "🪸", name: "Риф", price: 10, pool: items.slice(0, 5) },
-  { icon: "🌑", name: "Глубина", price: 30, pool: items.slice(2, 7) },
-  { icon: "⚓", name: "Затонувший корабль", price: 60, pool: items.slice(3) },
+  { icon: "🎄", name: "Новогодний", price: 40, pool: pool("🐠", "🐧", "⛄", "🦭", "🐋") },
+  { icon: "🪸", name: "Риф", price: 10, pool: pool("🐚", "🐠", "🦀", "🐡", "🐙", "🐢") },
+  { icon: "🌑", name: "Глубина", price: 30, pool: pool("🦀", "🐙", "🦑", "🪼", "🐬", "🦈") },
+  { icon: "⚓", name: "Затонувший корабль", price: 60, pool: pool("🦑", "🦞", "🐬", "🦈", "🐋", "🧜‍♀️") },
 ];
 
 let coins = load("coins", 50);
@@ -72,6 +84,86 @@ const card = (item, extraText = "") => {
   return `<div class="card ${item.type}"><span class="icon">${icon}</span>${name}${extraText}</div>`;
 };
 
+// звуки генерируются прямо в браузере, файлы не нужны
+let audio;
+let muted = load("mute", false);
+const soundButton = document.createElement("button");
+soundButton.id = "sound";
+soundButton.textContent = muted ? "🔇" : "🔊";
+soundButton.onclick = () => {
+  muted = !muted;
+  save("mute", muted);
+  soundButton.textContent = muted ? "🔇" : "🔊";
+};
+document.querySelector("header .balance").before(soundButton);
+
+function beep(freq, delay = 0, length = 0.05) {
+  if (muted || !window.AudioContext) return;
+  audio ??= new AudioContext();
+  audio.resume();
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  const start = audio.currentTime + delay;
+  osc.type = "triangle";
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.12, start);
+  gain.gain.exponentialRampToValueAtTime(0.001, start + length);
+  osc.connect(gain).connect(audio.destination);
+  osc.start(start);
+  osc.stop(start + length);
+}
+
+// щелчки ленты замедляются вместе с ней
+function ticks() {
+  for (let t = 0, gap = 0.05; t < 2.8; t += gap, gap *= 1.09) beep(700, t, 0.03);
+}
+
+function celebrate(wins) {
+  const rare = wins.some((w) => w.type === "epic" || w.type === "legend");
+  (rare ? [523, 659, 784, 1047] : [523, 784]).forEach((f, i) => beep(f, i * 0.12, 0.25));
+  if (!rare) return;
+  for (let i = 0; i < 60; i++) {
+    const piece = document.createElement("i");
+    piece.className = "confetti";
+    piece.style.left = Math.random() * 100 + "%";
+    piece.style.background = `hsl(${Math.random() * 360} 90% 60%)`;
+    piece.style.animationDelay = Math.random() * 0.5 + "s";
+    piece.onanimationend = () => piece.remove();
+    document.body.append(piece);
+  }
+}
+
+// пузырьки на фоне
+for (let i = 0; i < 12; i++) {
+  const bubble = document.createElement("i");
+  bubble.className = "bubble";
+  bubble.style.left = Math.random() * 100 + "%";
+  bubble.style.width = bubble.style.height = 6 + Math.random() * 14 + "px";
+  bubble.style.animationDuration = 8 + Math.random() * 10 + "s";
+  bubble.style.animationDelay = -Math.random() * 15 + "s";
+  document.body.append(bubble);
+}
+
+// приветствие для новичка, показывается один раз
+if (!load("seen", false)) {
+  const welcome = document.createElement("div");
+  welcome.id = "welcome";
+  welcome.innerHTML = `<div class="box">
+    <img class="logo" src="logo.png" alt="OceanUP">
+    <h2>Добро пожаловать!</h2>
+    <p>🦪 Жемчужины зарабатываются в играх, заданиях и ежедневных бонусах.</p>
+    <p>🧰 Трать их на сундуки и собирай морских жителей.</p>
+    <p>👤 В профиле можно купить фоны и рамки.</p>
+    <p><small>Жемчужины игровые: их нельзя купить или вывести.</small></p>
+    <button class="btn">Нырнуть!</button>
+  </div>`;
+  welcome.querySelector("button").onclick = () => {
+    save("seen", true);
+    welcome.remove();
+  };
+  document.body.append(welcome);
+}
+
 function showChest(chest) {
   const total = chest.pool.reduce((sum, i) => sum + i.weight, 0);
   page.innerHTML = `
@@ -106,6 +198,7 @@ function open(chest, count) {
   $("dropName").textContent = "Открываем...";
 
   const finish = (text) => {
+    celebrate(wins);
     $("dropName").textContent = text;
     $("close").disabled = false;
     showChest(chest);
@@ -125,6 +218,7 @@ function open(chest, count) {
   const strip = $("drop").querySelector(".strip");
   strip.getBoundingClientRect();
   strip.style.transform = `translateX(${$("drop").clientWidth / 2 - (25 * 80 + 40)}px)`;
+  ticks();
   setTimeout(() => finish(wins[0].name), 3200);
 }
 
