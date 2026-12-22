@@ -4,6 +4,11 @@
   const app = window.Telegram?.WebApp;
   let started = false;
 
+  // статус сохранения виден в профиле
+  const status = document.createElement("p");
+  status.textContent = "☁️ Облако недоступно: прогресс только на этом устройстве";
+  document.getElementById("profile")?.append(status);
+
   function start() {
     if (started) return;
     started = true;
@@ -23,13 +28,19 @@
     // если облако не ответило, не перезаписываем его
     if (error || started) return start();
 
+    status.textContent = "☁️ Прогресс синхронизируется с Telegram";
     const cloudStamp = Number(data.stamp || 0);
-    const localStamp = Number(localStorage.getItem("stamp") || 0);
+    let localStamp = Number(localStorage.getItem("stamp") || 0);
     if (cloudStamp > localStamp) {
       keys.forEach((key) => data[key] && localStorage.setItem(key, data[key]));
       localStorage.setItem("stamp", cloudStamp);
     } else {
-      // на телефоне новее (или облако пустое): отправляем в облако
+      // на этом устройстве новее (или облако пустое): отправляем в облако.
+      // Если метки ещё нет нигде, первое открывшее игру устройство становится главным
+      if (!localStamp && localStorage.getItem("coins") !== null) {
+        localStamp = Date.now();
+        localStorage.setItem("stamp", localStamp);
+      }
       keys.forEach((key) => {
         const value = localStorage.getItem(key);
         if (value !== null) cloud.setItem(key, value);
