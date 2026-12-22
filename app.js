@@ -31,10 +31,10 @@ const items = [
 const pool = (...icons) => items.filter((i) => icons.includes(i.name.split(" ")[0]));
 
 const chests = [
-  { icon: "🎄", name: "Новогодний", price: 40, pool: pool("🐠", "🐧", "⛄", "🦭", "🐋") },
-  { icon: "🪸", name: "Риф", price: 10, pool: pool("🐚", "🐠", "🦀", "🐡", "🐙", "🐢") },
-  { icon: "🌑", name: "Глубина", price: 30, pool: pool("🦀", "🐙", "🦑", "🪼", "🐬", "🦈") },
-  { icon: "⚓", name: "Затонувший корабль", price: 60, pool: pool("🦑", "🦞", "🐬", "🦈", "🐋", "🧜‍♀️") },
+  { icon: "🎄", name: "Новогодний", art: "img/chest-gift.webp", title: "КИТ ПОД ЁЛКОЙ", hook: "🔥 Новогодний хит", price: 40, pool: pool("🐠", "🐧", "⛄", "🦭", "🐋") },
+  { icon: "🪸", name: "Риф", art: "img/chest-pearl.webp", title: "ЖЕМЧУЖНЫЙ РИФ", hook: "⚡ Лёгкий старт", price: 10, pool: pool("🐚", "🐠", "🦀", "🐡", "🐙", "🐢") },
+  { icon: "🌑", name: "Глубина", art: "img/chest-dolphin.webp", title: "БЕЗДНА ЗОВЁТ", hook: "🦈 А вдруг акула?", price: 30, pool: pool("🦀", "🐙", "🦑", "🪼", "🐬", "🦈") },
+  { icon: "⚓", name: "Затонувший корабль", art: "img/chest-anchor.webp", title: "ОХОТА НА РУСАЛКУ", hook: "👑 Легенды внутри", price: 60, pool: pool("🦑", "🦞", "🐬", "🦈", "🐋", "🧜‍♀️") },
 ];
 
 let coins = load("coins", 50);
@@ -133,23 +133,13 @@ function celebrate(wins) {
   }
 }
 
-// пузырьки на фоне
-for (let i = 0; i < 12; i++) {
-  const bubble = document.createElement("i");
-  bubble.className = "bubble";
-  bubble.style.left = Math.random() * 100 + "%";
-  bubble.style.width = bubble.style.height = 6 + Math.random() * 14 + "px";
-  bubble.style.animationDuration = 8 + Math.random() * 10 + "s";
-  bubble.style.animationDelay = -Math.random() * 15 + "s";
-  document.body.append(bubble);
-}
 
 // приветствие для новичка, показывается один раз
 if (!load("seen", false)) {
   const welcome = document.createElement("div");
   welcome.id = "welcome";
   welcome.innerHTML = `<div class="box">
-    <img class="logo" src="logo.png" alt="OceanUP">
+    <img class="logo" src="img/logo.png" alt="OceanUP">
     <h2>Добро пожаловать!</h2>
     <p>🦪 Жемчужины зарабатываются в играх, заданиях и ежедневных бонусах.</p>
     <p>🧰 Трать их на сундуки и собирай морских жителей.</p>
@@ -164,28 +154,80 @@ if (!load("seen", false)) {
   document.body.append(welcome);
 }
 
+// свой звук прокрутки: положи spin.mp3 рядом с app.js
+const spinSound = new Audio("spin.mp3");
+let hasSpinSound = true;
+spinSound.addEventListener("error", () => (hasSpinSound = false));
+
+let count = 1;
+let spinning = false;
+
+const icon = (item) => item.name.split(" ")[0];
+const lane = (chest, win) => {
+  // выигранный предмет стоит на 26-м месте
+  const reel = Array.from({ length: 30 }, (_, i) => (i === 25 && win ? win : pick(chest.pool)));
+  return `<div class="reel"><div class="strip">${reel
+    .map((i) => `<span>${icon(i)}</span>`)
+    .join("")}</div></div>`;
+};
+
 function showChest(chest) {
   const total = chest.pool.reduce((sum, i) => sum + i.weight, 0);
   page.innerHTML = `
     <button class="btn" id="back">← Назад</button>
-    <h2>${chest.icon} ${chest.name}</h2>
-    <p>Баланс: 🦪 ${coins}</p>
-    <button class="btn" id="one">Открыть · ${chest.price} 🦪</button>
-    <button class="btn" id="five">×5 · ${chest.price * 5} 🦪</button>
+    <div class="banner" style="background-image:url(${chest.art})"><span><small>${chest.hook}</small><b>${chest.title}</b></span></div>
+    <p>Баланс: 🦪 <span id="pageCoins"></span></p>
+    <div id="counts">${[1, 3, 5, 10]
+      .map((n) => `<button data-count="${n}">×${n}</button>`)
+      .join("")}</div>
+    <div id="lanes"></div>
+    <p id="result"></p>
     <h3>Что внутри</h3>
     <div class="grid three">${chest.pool
       .map((i) => card(i, `<br>${((i.weight / total) * 100).toFixed(1)}%`))
-      .join("")}</div>`;
+      .join("")}</div>
+    <div id="spinBar"><button class="btn" id="spin"></button></div>`;
   page.hidden = false;
+  page.scrollTop = 0;
   $("back").onclick = () => (page.hidden = true);
-  $("one").disabled = coins < chest.price;
-  $("five").disabled = coins < chest.price * 5;
-  $("one").onclick = () => open(chest, 1);
-  $("five").onclick = () => open(chest, 5);
+  $("spin").onclick = () => spin(chest);
+  page.querySelectorAll("#counts button").forEach((button) => {
+    button.onclick = () => {
+      count = Number(button.dataset.count);
+      setup(chest);
+    };
+  });
+  setup(chest);
 }
 
-function open(chest, count) {
-  if (coins < chest.price * count) return;
+// показываем выбранное число дорожек, но ещё не крутим
+function setup(chest) {
+  $("lanes").className = count > 1 ? "many" : "";
+  $("lanes").innerHTML = Array.from({ length: count }, () => lane(chest)).join("");
+  $("lanes").querySelectorAll(".strip").forEach((strip) => {
+    strip.style.transform = `translateX(${strip.parentElement.clientWidth / 2 - 200}px)`;
+  });
+  $("result").textContent = "";
+  update(chest);
+}
+
+function update(chest) {
+  const price = chest.price * count;
+  $("pageCoins").textContent = coins;
+  page.querySelectorAll("#counts button").forEach((button) => {
+    button.classList.toggle("active", Number(button.dataset.count) === count);
+    button.disabled = spinning;
+  });
+  $("back").disabled = spinning;
+  $("spin").disabled = spinning || coins < price;
+  $("spin").textContent = spinning ? "Крутим..."
+    : coins < price ? `Не хватает 🦪 ${price - coins}`
+    : `Крутить · ${price} 🦪`;
+}
+
+function spin(chest) {
+  if (spinning || coins < chest.price * count) return;
+  spinning = true;
   coins -= chest.price * count;
   const wins = Array.from({ length: count }, () => pick(chest.pool));
   wins.forEach((win) => (owned[win.name] = (owned[win.name] || 0) + 1));
@@ -193,33 +235,37 @@ function open(chest, count) {
   xp += count;
   render();
 
-  $("modal").hidden = false;
-  $("close").disabled = true;
-  $("dropName").textContent = "Открываем...";
+  // длительность подстраивается под звук, от 2 до 8 секунд
+  const seconds = Math.min(Math.max(spinSound.duration || 3.7, 2), 8);
+  $("lanes").innerHTML = wins.map((win) => lane(chest, win)).join("");
+  $("result").textContent = "";
+  update(chest);
+  page.scrollTop = 0;
+  $("lanes").querySelectorAll(".strip").forEach((strip) => {
+    strip.getBoundingClientRect();
+    strip.style.transition = `transform ${seconds}s cubic-bezier(.1, .8, .2, 1)`;
+    strip.style.transform = `translateX(${strip.parentElement.clientWidth / 2 - (25 * 80 + 40)}px)`;
+  });
 
-  const finish = (text) => {
-    celebrate(wins);
-    $("dropName").textContent = text;
-    $("close").disabled = false;
-    showChest(chest);
-    tg?.HapticFeedback?.notificationOccurred("success");
-  };
-
-  if (count > 1) {
-    $("drop").innerHTML = `<div class="grid three">${wins.map((w) => card(w)).join("")}</div>`;
-    return finish("Твой улов!");
+  if (hasSpinSound && !muted) {
+    spinSound.currentTime = 0;
+    spinSound.play().catch(ticks);
+  } else {
+    ticks();
   }
 
-  // лента: выигранный предмет стоит на 26-м месте
-  const reel = Array.from({ length: 30 }, (_, i) => (i === 25 ? wins[0] : pick(chest.pool)));
-  $("drop").innerHTML = `<div class="reel"><div class="strip">${reel
-    .map((i) => `<span>${i.name.split(" ")[0]}</span>`)
-    .join("")}</div></div>`;
-  const strip = $("drop").querySelector(".strip");
-  strip.getBoundingClientRect();
-  strip.style.transform = `translateX(${$("drop").clientWidth / 2 - (25 * 80 + 40)}px)`;
-  ticks();
-  setTimeout(() => finish(wins[0].name), 3200);
+  setTimeout(() => {
+    spinning = false;
+    spinSound.pause();
+    celebrate(wins);
+    tg?.HapticFeedback?.notificationOccurred("success");
+    const summary = {};
+    wins.forEach((w) => (summary[w.name] = (summary[w.name] || 0) + 1));
+    $("result").textContent = Object.entries(summary)
+      .map(([name, n]) => (n > 1 ? `${name} ×${n}` : name))
+      .join(", ");
+    update(chest);
+  }, seconds * 1000 + 200);
 }
 
 // профиль
@@ -238,13 +284,14 @@ function renderProfile() {
   // список items идёт от частых к редким, значит последний найденный самый редкий
   const rarest = found[found.length - 1]?.name ?? "пока нет";
   const stats = [
-    ["⭐ Уровень", Math.floor(xp / 5) + 1],
-    ["🧰 Открыто сундуков", xp],
-    ["📖 Коллекция", `${found.length} из ${items.length}`],
-    ["💎 Самая редкая", rarest],
+    ["Уровень", Math.floor(xp / 5) + 1, "level"],
+    ["Сундуков", xp, "chests"],
+    ["Коллекция", `${found.length} из ${items.length}`, "book"],
+    ["Самая редкая", rarest.replace(/^\S+ (?=\S)/, found.length ? "" : "$&"), "gem"],
   ];
   $("stats").innerHTML = stats
-    .map(([label, value]) => `<div class="card">${label}<h3>${value}</h3></div>`)
+    .map(([label, value, art]) => `<div class="stat" style="background-image:url(img/stat-${art}.webp)">
+      <span>${label}</span><b class="${String(value).length > 5 ? "long" : ""}">${value}</b></div>`)
     .join("");
 }
 
@@ -335,8 +382,9 @@ function render() {
 
   $("chestList").replaceChildren(...chests.map((chest) => {
     const card = document.createElement("button");
-    card.className = "card";
-    card.innerHTML = `<span class="icon">${chest.icon}</span>${chest.name}<br>🦪 ${chest.price}`;
+    card.className = "banner";
+    card.style.backgroundImage = `url(${chest.art})`;
+    card.innerHTML = `<span><small>${chest.hook}</small><b>${chest.title}</b><em>🦪 ${chest.price}</em></span>`;
     card.onclick = () => showChest(chest);
     return card;
   }));
@@ -468,3 +516,42 @@ pairStart.onclick = () => {
     return card;
   }));
 };
+
+// меню игр: плашка открывает свою игру
+const gamesTab = $("games");
+const fishingBox = document.createElement("div");
+const pairsBox = document.createElement("div");
+const menu = document.createElement("div");
+const backToGames = document.createElement("button");
+backToGames.className = "btn";
+backToGames.textContent = "← Все игры";
+
+const parts = [...gamesTab.children];
+const split = parts.indexOf(pairTitle);
+fishingBox.append(...parts.slice(0, split));
+pairsBox.append(...parts.slice(split));
+menu.innerHTML = "<h2>Игры</h2>";
+
+function showGame(box) {
+  menu.hidden = Boolean(box);
+  backToGames.hidden = !box;
+  fishingBox.hidden = box !== fishingBox;
+  pairsBox.hidden = box !== pairsBox;
+}
+
+[
+  { box: fishingBox, art: "img/game-fishing.webp", hook: "🎣 15 секунд азарта", title: "БОЛЬШОЙ УЛОВ", reward: "+1 🦪 за рыбку" },
+  { box: pairsBox, art: "img/game-pairs.webp", hook: "🧠 Проверь память", title: "НАЙДИ ПАРУ", reward: "+10 🦪" },
+].forEach((game) => {
+  const button = document.createElement("button");
+  button.className = "banner game";
+  button.style.backgroundImage = `url(${game.art})`;
+  button.innerHTML = `<span><small>${game.hook}</small><b>${game.title}</b><em>${game.reward}</em></span>`;
+  button.onclick = () => showGame(game.box);
+  menu.append(button);
+});
+
+backToGames.onclick = () => showGame(null);
+gamesTab.append(menu, backToGames, fishingBox, pairsBox);
+showGame(null);
+document.querySelector('nav [data-tab="games"]').addEventListener("click", () => showGame(null));
