@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OceanUP</title>
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=14">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -32,12 +32,25 @@
     <section id="tasks">
       <h2>Задания</h2>
       <div id="taskList"></div>
+      <h3>Достижения</h3>
+      <div id="achievements"></div>
     </section>
 
     <section id="bonus">
       <h2>Календарь приливов</h2>
       <p>Заходи каждый день и забирай награду.</p>
       <div id="calendar" class="grid three"></div>
+    </section>
+
+    <section id="profile">
+      <img id="avatar" alt="" hidden>
+      <div id="avatarStub">🐳</div>
+      <h2 id="userName">Капитан</h2>
+      <div id="stats" class="grid"></div>
+      <h3>Фоны</h3>
+      <div id="shopBg" class="grid three"></div>
+      <h3>Рамки аватарки</h3>
+      <div id="shopFrame" class="grid three"></div>
     </section>
   </main>
 
@@ -54,8 +67,9 @@
     <button data-tab="chests" class="active">🧰<br>Сундуки</button>
     <button data-tab="tasks">📋<br>Задания</button>
     <button data-tab="bonus">🎁<br>Бонусы</button>
+    <button data-tab="profile">👤<br>Профиль</button>
   </nav>
 
-  <script src="cloud.js?v=11"></script>
+  <script src="cloud.js?v=15"></script>
 </body>
 </html>

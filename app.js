@@ -61,29 +61,168 @@ function add(amount) {
   render();
 }
 
-function open(chest) {
-  if (coins < chest.price) return;
-  coins -= chest.price;
-  const win = pick(chest.pool);
-  owned[win.name] = (owned[win.name] || 0) + 1;
-  day.opened++;
-  xp++;
+// страница сундука: содержимое и шансы
+const page = document.createElement("div");
+page.id = "page";
+page.hidden = true;
+document.body.append(page);
+
+const card = (item, extraText = "") => {
+  const [icon, name] = item.name.split(" ");
+  return `<div class="card ${item.type}"><span class="icon">${icon}</span>${name}${extraText}</div>`;
+};
+
+function showChest(chest) {
+  const total = chest.pool.reduce((sum, i) => sum + i.weight, 0);
+  page.innerHTML = `
+    <button class="btn" id="back">← Назад</button>
+    <h2>${chest.icon} ${chest.name}</h2>
+    <p>Баланс: 🦪 ${coins}</p>
+    <button class="btn" id="one">Открыть · ${chest.price} 🦪</button>
+    <button class="btn" id="five">×5 · ${chest.price * 5} 🦪</button>
+    <h3>Что внутри</h3>
+    <div class="grid three">${chest.pool
+      .map((i) => card(i, `<br>${((i.weight / total) * 100).toFixed(1)}%`))
+      .join("")}</div>`;
+  page.hidden = false;
+  $("back").onclick = () => (page.hidden = true);
+  $("one").disabled = coins < chest.price;
+  $("five").disabled = coins < chest.price * 5;
+  $("one").onclick = () => open(chest, 1);
+  $("five").onclick = () => open(chest, 5);
+}
+
+function open(chest, count) {
+  if (coins < chest.price * count) return;
+  coins -= chest.price * count;
+  const wins = Array.from({ length: count }, () => pick(chest.pool));
+  wins.forEach((win) => (owned[win.name] = (owned[win.name] || 0) + 1));
+  day.opened += count;
+  xp += count;
   render();
 
   $("modal").hidden = false;
   $("close").disabled = true;
-  let steps = 0;
-  const spin = setInterval(() => {
-    const item = ++steps < 18 ? pick(chest.pool) : win;
-    const [icon, name] = item.name.split(" ");
-    $("drop").textContent = icon;
-    $("dropName").textContent = name;
-    if (steps === 18) {
-      clearInterval(spin);
-      $("close").disabled = false;
-      tg?.HapticFeedback?.notificationOccurred("success");
-    }
-  }, 90);
+  $("dropName").textContent = "Открываем...";
+
+  const finish = (text) => {
+    $("dropName").textContent = text;
+    $("close").disabled = false;
+    showChest(chest);
+    tg?.HapticFeedback?.notificationOccurred("success");
+  };
+
+  if (count > 1) {
+    $("drop").innerHTML = `<div class="grid three">${wins.map((w) => card(w)).join("")}</div>`;
+    return finish("Твой улов!");
+  }
+
+  // лента: выигранный предмет стоит на 26-м месте
+  const reel = Array.from({ length: 30 }, (_, i) => (i === 25 ? wins[0] : pick(chest.pool)));
+  $("drop").innerHTML = `<div class="reel"><div class="strip">${reel
+    .map((i) => `<span>${i.name.split(" ")[0]}</span>`)
+    .join("")}</div></div>`;
+  const strip = $("drop").querySelector(".strip");
+  strip.getBoundingClientRect();
+  strip.style.transform = `translateX(${$("drop").clientWidth / 2 - (25 * 80 + 40)}px)`;
+  setTimeout(() => finish(wins[0].name), 3200);
+}
+
+// профиль
+const user = tg?.initDataUnsafe?.user;
+if (user?.first_name) $("userName").textContent = user.first_name;
+if (user?.photo_url) {
+  $("avatar").onload = () => {
+    $("avatar").hidden = false;
+    $("avatarStub").hidden = true;
+  };
+  $("avatar").src = user.photo_url;
+}
+
+function renderProfile() {
+  const found = items.filter((i) => owned[i.name]);
+  // список items идёт от частых к редким, значит последний найденный самый редкий
+  const rarest = found[found.length - 1]?.name ?? "пока нет";
+  const stats = [
+    ["⭐ Уровень", Math.floor(xp / 5) + 1],
+    ["🧰 Открыто сундуков", xp],
+    ["📖 Коллекция", `${found.length} из ${items.length}`],
+    ["💎 Самая редкая", rarest],
+  ];
+  $("stats").innerHTML = stats
+    .map(([label, value]) => `<div class="card">${label}<h3>${value}</h3></div>`)
+    .join("");
+}
+
+// магазин оформления
+const shop = {
+  bg: [
+    { id: "sea", icon: "🌊", name: "Море", price: 0, value: "linear-gradient(#075a7d, #031827)" },
+    { id: "sunset", icon: "🌅", name: "Закат", price: 100, value: "linear-gradient(#c2556b, #2a1745)" },
+    { id: "abyss", icon: "🌌", name: "Бездна", price: 250, value: "linear-gradient(#1b1a4a, #02020c)" },
+  ],
+  frame: [
+    { id: "blue", icon: "🔵", name: "Волна", price: 0, value: "#5ad1ff" },
+    { id: "coral", icon: "🔴", name: "Коралл", price: 80, value: "#ff7a59" },
+    { id: "gold", icon: "🟡", name: "Золото", price: 300, value: "#ffd166" },
+  ],
+};
+const skins = load("skins", { owned: ["sea", "blue"], bg: "sea", frame: "blue" });
+
+function renderShop() {
+  save("skins", skins);
+  const current = (type) => shop[type].find((s) => s.id === skins[type]) ?? shop[type][0];
+  document.body.style.background = `${current("bg").value} fixed`;
+  $("avatar").style.borderColor = $("avatarStub").style.borderColor = current("frame").value;
+
+  for (const type of ["bg", "frame"]) {
+    $(type === "bg" ? "shopBg" : "shopFrame").replaceChildren(...shop[type].map((skin) => {
+      const button = document.createElement("button");
+      const have = skins.owned.includes(skin.id);
+      const active = skins[type] === skin.id;
+      button.className = "card" + (active ? " legend" : "");
+      button.disabled = !have && coins < skin.price;
+      button.innerHTML = `<span class="icon">${skin.icon}</span>${skin.name}<br>` +
+        (active ? "✓ Выбрано" : have ? "Выбрать" : `🦪 ${skin.price}`);
+      button.onclick = () => {
+        if (!have) {
+          if (!confirm(`Купить «${skin.name}» за ${skin.price} жемчужин?`)) return;
+          coins -= skin.price;
+          skins.owned.push(skin.id);
+        }
+        skins[type] = skin.id;
+        render();
+      };
+      return button;
+    }));
+  }
+}
+
+// достижения: награда выдаётся один раз
+const awards = load("awards", []);
+
+function renderAwards() {
+  save("awards", awards);
+  const found = items.filter((i) => owned[i.name]).length;
+  const list = [
+    { id: "first", text: "Первый сундук", now: xp, goal: 1, reward: 10 },
+    { id: "open25", text: "Открой 25 сундуков", now: xp, goal: 25, reward: 60 },
+    { id: "open100", text: "Открой 100 сундуков", now: xp, goal: 100, reward: 250 },
+    { id: "half", text: "Найди 4 жителей", now: found, goal: 4, reward: 40 },
+    { id: "all", text: "Собери всю коллекцию", now: found, goal: items.length, reward: 500 },
+  ];
+
+  $("achievements").replaceChildren(...list.map((a) => {
+    const row = document.createElement("div");
+    const claimed = awards.includes(a.id);
+    row.className = "task";
+    row.innerHTML = `<span>${a.text}<br><small>${Math.min(a.now, a.goal)} из ${a.goal}</small></span>
+      <button class="btn">${claimed ? "✓" : "+" + a.reward}</button>`;
+    const button = row.querySelector("button");
+    button.disabled = claimed || a.now < a.goal;
+    button.onclick = () => { awards.push(a.id); add(a.reward); };
+    return row;
+  }));
 }
 
 function render() {
@@ -93,6 +232,9 @@ function render() {
   save("calendar", calendar);
   $("coins").textContent = coins;
   save("xp", xp);
+  renderProfile();
+  renderShop();
+  renderAwards();
   levelText.textContent = `⭐ Уровень ${Math.floor(xp / 5) + 1} · до следующего сундуков: ${5 - (xp % 5)}`;
   sellButton.textContent = `Продать дубликаты +${extra()} 🦪`;
   sellButton.disabled = extra() === 0;
@@ -100,9 +242,8 @@ function render() {
   $("chestList").replaceChildren(...chests.map((chest) => {
     const card = document.createElement("button");
     card.className = "card";
-    card.disabled = coins < chest.price;
     card.innerHTML = `<span class="icon">${chest.icon}</span>${chest.name}<br>🦪 ${chest.price}`;
-    card.onclick = () => open(chest);
+    card.onclick = () => showChest(chest);
     return card;
   }));
 
