@@ -58,3 +58,34 @@ nav {
 }
 nav button { flex: 1; background: none; border: 0; border-radius: 14px; color: #8fb8c7; padding: 6px; }
 nav button.active { background: #0b4560; color: #fff; }
+
+/* новый дизайн */
+header { border-radius: 0 0 22px 22px; box-shadow: 0 6px 18px #0006; }
+
+.card {
+  background: linear-gradient(160deg, #12698a, #083650);
+  box-shadow: 0 6px 14px #0005;
+  transition: transform .12s;
+}
+.card:not(:disabled):active { transform: scale(.94); }
+.rare { background: linear-gradient(160deg, #1b7fb8, #083650); }
+.epic { background: linear-gradient(160deg, #6a3fa8, #172a52); }
+.legend { background: linear-gradient(160deg, #a8781f, #3a2a12); }
+
+/* сундуки: крупные карточки во всю ширину */
+#chestList { grid-template-columns: 1fr; }
+#chestList .card {
+  display: flex; align-items: center; gap: 16px;
+  padding: 16px 20px; border-radius: 20px; font-size: 17px; text-align: left;
+}
+#chestList .icon { animation: float 3s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-6px); } }
+
+.btn { background: linear-gradient(#ffb088, #ff7a59); box-shadow: 0 4px 0 #b54a30; }
+.btn:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 #b54a30; }
+
+nav { border-radius: 22px 22px 0 0; box-shadow: 0 -6px 18px #0006; }
+
+.box { animation: pop .25s ease-out; border: 2px solid #5ad1ff; }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } }
+#collection { margin-top: 16px; }

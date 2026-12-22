@@ -183,3 +183,53 @@ document.querySelectorAll("nav button").forEach((button) => {
 });
 
 render();
+
+// мини-игра «Найди пару»
+const pairTitle = document.createElement("h2");
+pairTitle.textContent = "Найди пару";
+const pairInfo = document.createElement("p");
+const pairStart = document.createElement("button");
+pairStart.className = "btn";
+pairStart.textContent = "Новая партия";
+const board = document.createElement("div");
+board.className = "grid three";
+board.style.marginTop = "12px";
+$("games").append(pairTitle, pairInfo, pairStart, board);
+pairInfo.textContent = "Открой все пары. За каждую партию +10 🦪";
+
+pairStart.onclick = () => {
+  const icons = ["🐠", "🦀", "🐙", "🐢", "🐬", "🐋"];
+  const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+  let first = null, busy = false, found = 0;
+  pairInfo.textContent = "Ищи пары!";
+
+  board.replaceChildren(...deck.map((icon) => {
+    const card = document.createElement("button");
+    card.className = "card";
+    card.innerHTML = '<span class="icon">🌊</span>';
+    card.onclick = () => {
+      if (busy || card === first?.card || card.disabled) return;
+      card.firstChild.textContent = icon;
+      if (!first) { first = { card, icon }; return; }
+
+      if (first.icon === icon) {
+        card.disabled = first.card.disabled = true;
+        first = null;
+        if (++found === icons.length) {
+          pairInfo.textContent = "Все пары найдены! +10 🦪";
+          day.played = true;
+          add(10);
+        }
+      } else {
+        busy = true;
+        const previous = first.card;
+        first = null;
+        setTimeout(() => {
+          previous.firstChild.textContent = card.firstChild.textContent = "🌊";
+          busy = false;
+        }, 700);
+      }
+    };
+    return card;
+  }));
+};
