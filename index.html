@@ -4,13 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OceanUP</title>
-  <link rel="stylesheet" href="style.css?v=30">
+  <link rel="stylesheet" href="style.css?v=33">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
   <header>
-    <b class="brand"><img src="img/logo-icon.png" alt=""><span class="word">Ocean<span>UP</span></span></b>
-    <span class="balance">🦪 <span id="coins">0</span></span>
+    <button id="me" data-tab="profile" aria-label="Профиль">
+      <img id="meAvatar" alt="" hidden>
+      <span id="meStub">🐳</span>
+    </button>
+    <b class="title">Ocean<span>UP</span></b>
+    <span class="balance"><i class="pearl"></i><span id="coins">0</span></span>
   </header>
 
   <main>
@@ -70,9 +74,8 @@
     <button data-tab="chests" class="active"><svg viewBox="0 0 24 24"><path d="M3 11V9a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v2M3 11h18v9H3zM10 11v3h4v-3"/></svg>Сундуки</button>
     <button data-tab="tasks"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V3h6v1M9 12l2 2 4-4"/></svg>Задания</button>
     <button data-tab="bonus"><svg viewBox="0 0 24 24"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 7 7 6 7 4.5S10 3 12 7c2-4 5-4 5-2.500S15 7 12 7"/></svg>Бонусы</button>
-    <button data-tab="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Профиль</button>
   </nav>
 
-  <script src="cloud.js?v=31"></script>
+  <script src="cloud.js?v=33"></script>
 </body>
 </html>

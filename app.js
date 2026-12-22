@@ -89,13 +89,13 @@ let audio;
 let muted = load("mute", false);
 const soundButton = document.createElement("button");
 soundButton.id = "sound";
-soundButton.textContent = muted ? "🔇" : "🔊";
+soundButton.textContent = muted ? "Звук: выключен" : "Звук: включён";
 soundButton.onclick = () => {
   muted = !muted;
   save("mute", muted);
-  soundButton.textContent = muted ? "🔇" : "🔊";
+  soundButton.textContent = muted ? "Звук: выключен" : "Звук: включён";
 };
-document.querySelector("header .balance").before(soundButton);
+$("stats").after(soundButton);
 
 function beep(freq, delay = 0, length = 0.05) {
   if (muted || !window.AudioContext) return;
@@ -277,6 +277,11 @@ if (user?.photo_url) {
     $("avatarStub").hidden = true;
   };
   $("avatar").src = user.photo_url;
+  $("meAvatar").onload = () => {
+    $("meAvatar").hidden = false;
+    $("meStub").hidden = true;
+  };
+  $("meAvatar").src = user.photo_url;
 }
 
 function renderProfile() {
@@ -314,7 +319,7 @@ function renderShop() {
   save("skins", skins);
   const current = (type) => shop[type].find((s) => s.id === skins[type]) ?? shop[type][0];
   document.body.style.background = `${current("bg").value} fixed`;
-  $("avatar").style.borderColor = $("avatarStub").style.borderColor = current("frame").value;
+  $("avatar").style.borderColor = $("avatarStub").style.borderColor = $("me").style.borderColor = current("frame").value;
 
   for (const type of ["bg", "frame"]) {
     $(type === "bg" ? "shopBg" : "shopFrame").replaceChildren(...shop[type].map((skin) => {
@@ -456,9 +461,9 @@ fish.onclick = () => { add(1); moveFish(); };
 
 $("close").onclick = () => ($("modal").hidden = true);
 
-document.querySelectorAll("nav button").forEach((button) => {
+document.querySelectorAll("[data-tab]").forEach((button) => {
   button.onclick = () => {
-    document.querySelectorAll("section, nav button").forEach((el) => el.classList.remove("active"));
+    document.querySelectorAll("section, [data-tab]").forEach((el) => el.classList.remove("active"));
     button.classList.add("active");
     $(button.dataset.tab).classList.add("active");
     window.scrollTo(0, 0);
