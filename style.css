@@ -192,3 +192,29 @@ nav button.active { background: linear-gradient(#33a8ff, #1668d9); color: #fff; 
 .stat span { font-size: clamp(10px, 2.9vw, 14px); font-weight: bold; color: #bfeaff; white-space: nowrap; }
 .stat b { font-size: clamp(18px, 6vw, 28px); font-weight: 900; white-space: nowrap; }
 .stat b.long { font-size: clamp(13px, 4vw, 19px); }
+
+/* окно игры «Найди пару» */
+.pairs-head { text-align: center; }
+.pairs-head h2 { margin-bottom: 4px; font-size: 28px; font-weight: 900; font-style: italic; color: #ffe27a; text-shadow: 0 2px 0 #7a3b00; }
+.pairs-head p { margin: 0 0 12px; color: #bfeaff; font-size: 14px; }
+.pairs-info { display: flex; gap: 10px; }
+.pairs-info span { flex: 1; padding: 8px; border: 1.5px solid #33b8ff; border-radius: 16px; background: linear-gradient(#0d5286, #072a4a); box-shadow: inset 0 0 14px #33a8ff44; font-size: 12px; color: #bfeaff; }
+.pairs-info b { display: block; font-size: 22px; color: #fff; }
+.progress { height: 10px; margin: 12px 0; border-radius: 10px; background: #021c2d; overflow: hidden; }
+.progress i { display: block; width: 0; height: 100%; background: linear-gradient(90deg, #33a8ff, #5dffc8); transition: width .4s; }
+.board {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px;
+  border: 1.5px solid #33b8ff88; border-radius: 22px; background: #021c2db3; box-shadow: inset 0 0 30px #33a8ff33, 0 8px 20px #0007;
+}
+.flip { aspect-ratio: 300 / 416; padding: 0; border: 0; background: none; perspective: 600px; animation: deal .35s ease-out backwards; }
+@keyframes deal { from { opacity: 0; transform: translateY(20px) scale(.8); } }
+.inner { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .45s; }
+.flip.open .inner { transform: rotateY(180deg); }
+.side { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 13%; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.back { background: url(img/card-back.webp) center / 100% 100% no-repeat; }
+.front { transform: rotateY(180deg); border: 3px solid #33b8ff; background: radial-gradient(circle, #e8fbff, #6fcaf5); font-size: clamp(34px, 11vw, 48px); }
+.matched .front { border-color: #ffd166; background: radial-gradient(circle, #fffbe6, #ffd166); box-shadow: 0 0 16px #ffd166; }
+.matched .inner { animation: match .5s .45s; }
+@keyframes match { 50% { scale: 1.1; } }
+.pairs-message { min-height: 20px; margin: 12px 0 4px; text-align: center; font-weight: bold; }
+.board ~ .btn { display: block; width: 100%; padding: 14px; font-size: 17px; }

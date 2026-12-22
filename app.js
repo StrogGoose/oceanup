@@ -468,54 +468,82 @@ document.querySelectorAll("nav button").forEach((button) => {
 render();
 
 // мини-игра «Найди пару»
-const pairTitle = document.createElement("h2");
-pairTitle.textContent = "Найди пару";
-const pairInfo = document.createElement("p");
+const pairTitle = document.createElement("div");
+pairTitle.className = "pairs-head";
+pairTitle.innerHTML = `<h2>Найди пару</h2>
+  <p>Открой все пары и получи +10 🦪</p>
+  <div class="pairs-info">
+    <span>Ходы<b id="moves">0</b></span>
+    <span>Пары<b id="pairCount">0 / 6</b></span>
+  </div>
+  <div class="progress"><i id="pairBar"></i></div>`;
+const board = document.createElement("div");
+board.className = "board";
+const pairMessage = document.createElement("p");
+pairMessage.className = "pairs-message";
 const pairStart = document.createElement("button");
 pairStart.className = "btn";
 pairStart.textContent = "Новая партия";
-const board = document.createElement("div");
-board.className = "grid three";
-board.style.marginTop = "12px";
-$("games").append(pairTitle, pairInfo, pairStart, board);
-pairInfo.textContent = "Открой все пары. За каждую партию +10 🦪";
+$("games").append(pairTitle, board, pairMessage, pairStart);
 
-pairStart.onclick = () => {
+function deal() {
   const icons = ["🐠", "🦀", "🐙", "🐢", "🐬", "🐋"];
-  const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
-  let first = null, busy = false, found = 0;
-  pairInfo.textContent = "Ищи пары!";
+  const deck = [...icons, ...icons];
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  let first = null, busy = false, found = 0, moves = 0;
 
-  board.replaceChildren(...deck.map((icon) => {
+  const show = () => {
+    $("moves").textContent = moves;
+    $("pairCount").textContent = `${found} / ${icons.length}`;
+    $("pairBar").style.width = (found / icons.length) * 100 + "%";
+  };
+  pairMessage.textContent = "Нажми на карточку";
+  show();
+
+  board.replaceChildren(...deck.map((icon, index) => {
     const card = document.createElement("button");
-    card.className = "card";
-    card.innerHTML = '<span class="icon">🌊</span>';
+    card.className = "flip";
+    card.style.animationDelay = index * 40 + "ms";
+    card.innerHTML = `<span class="inner"><span class="side back"></span><span class="side front">${icon}</span></span>`;
     card.onclick = () => {
-      if (busy || card === first?.card || card.disabled) return;
-      card.firstChild.textContent = icon;
+      if (busy || card.classList.contains("open")) return;
+      card.classList.add("open");
       if (!first) { first = { card, icon }; return; }
 
-      if (first.icon === icon) {
-        card.disabled = first.card.disabled = true;
-        first = null;
-        if (++found === icons.length) {
-          pairInfo.textContent = "Все пары найдены! +10 🦪";
+      moves++;
+      const previous = first;
+      first = null;
+      if (previous.icon === icon) {
+        found++;
+        card.classList.add("matched");
+        previous.card.classList.add("matched");
+        if (found === icons.length) {
+          pairMessage.textContent = `Победа за ${moves} ходов! +10 🦪`;
           day.played = true;
           add(10);
+        } else {
+          pairMessage.textContent = "Есть пара!";
         }
       } else {
         busy = true;
-        const previous = first.card;
-        first = null;
+        pairMessage.textContent = "Не совпало";
         setTimeout(() => {
-          previous.firstChild.textContent = card.firstChild.textContent = "🌊";
+          card.classList.remove("open");
+          previous.card.classList.remove("open");
           busy = false;
-        }, 700);
+        }, 900);
       }
+      show();
     };
     return card;
   }));
-};
+}
+
+pairStart.onclick = deal;
+deal();
 
 // меню игр: плашка открывает свою игру
 const gamesTab = $("games");
@@ -547,7 +575,10 @@ function showGame(box) {
   button.className = "banner game";
   button.style.backgroundImage = `url(${game.art})`;
   button.innerHTML = `<span><small>${game.hook}</small><b>${game.title}</b><em>${game.reward}</em></span>`;
-  button.onclick = () => showGame(game.box);
+  button.onclick = () => {
+    if (game.box === pairsBox) deal();
+    showGame(game.box);
+  };
   menu.append(button);
 });
 
