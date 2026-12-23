@@ -559,15 +559,23 @@ const CELLS = 25;
 const minesBox = document.createElement("div");
 minesBox.innerHTML = `
   <div class="mines-head"><span><b>МОРСКИЕ МИНЫ</b><small>Открывай клетки и вовремя забирай</small></span></div>
-  <div class="mines-panel">
-    <label>Ставка ⭐<input id="bet" type="number" inputmode="numeric" min="1" step="1" value="10"></label>
-    <label>Мин на поле<input id="bombs" type="number" inputmode="numeric" min="1" max="24" step="1" value="3"></label>
-    <div class="chips" data-for="bet"><button data-v="10">10</button><button data-v="50">50</button><button data-v="100">100</button><button data-v="all">Всё</button></div>
-    <div class="chips" data-for="bombs"><button data-v="1">1</button><button data-v="3">3</button><button data-v="10">10</button><button data-v="20">20</button></div>
-  </div>
   <p id="minesInfo"></p>
   <div id="field"></div>
-  <button class="btn" id="mineAction"></button>`;
+  <div class="mines-panel">
+    <span class="mines-label">Сумма ставки</span>
+    <div class="mines-row">
+      <i>⭐</i><input id="bet" type="number" inputmode="numeric" min="1" step="1" value="10">
+      <button class="tool" data-bet="half">½</button><button class="tool" data-bet="double">2×</button><button class="tool" data-bet="max">МАКС</button>
+    </div>
+    <div class="mines-cols">
+      <div><span class="mines-label">Мины</span>
+        <div class="mines-row"><button class="tool" data-step="-1">−</button><i>💣</i><input id="bombs" type="number" value="3" readonly><button class="tool" data-step="1">+</button></div>
+      </div>
+      <div><span class="mines-label">Звёзды на поле</span><div class="mines-row safe-count">⭐ <b id="safeCount">22</b></div></div>
+    </div>
+    <div class="presets">${[1, 3, 5, 10, 24].map((n) => `<button class="tool" data-bombs="${n}">${n}</button>`).join("")}</div>
+    <button id="mineAction"></button>
+  </div>`;
 const el = (selector) => minesBox.querySelector(selector);
 let round = null;
 
@@ -584,7 +592,9 @@ const prize = () => Math.floor(round.bet * multiplier(round.bombs, round.opened)
 
 function updateMines() {
   const action = el("#mineAction");
-  minesBox.querySelectorAll("input, .chips button").forEach((x) => (x.disabled = Boolean(round)));
+  minesBox.querySelectorAll("input, .tool").forEach((x) => (x.disabled = Boolean(round)));
+  el("#safeCount").textContent = CELLS - bombValue();
+  minesBox.querySelectorAll("[data-bombs]").forEach((x) => x.classList.toggle("active", Number(x.dataset.bombs) === bombValue()));
   if (round) {
     action.disabled = !round.opened;
     action.textContent = round.opened ? `Забрать ${prize()} ⭐` : "Открой клетку";
@@ -593,8 +603,9 @@ function updateMines() {
     return;
   }
   const bet = betValue();
+  el("#minesInfo").textContent = `Первая звезда даст ×${multiplier(bombValue(), 1).toFixed(2)}`;
   action.disabled = bet < 1 || bet > coins;
-  action.textContent = bet > coins ? "Не хватает звёзд" : bet < 1 ? "Укажи ставку" : `Играть · ${bet} ⭐`;
+  action.textContent = bet > coins ? "Не хватает звёзд" : bet < 1 ? "Укажи ставку" : "Начать игру";
 }
 
 function drawField() {
@@ -656,10 +667,16 @@ function startRound() {
 }
 
 el("#mineAction").onclick = () => (round ? cashOut() : startRound());
-minesBox.querySelectorAll("input").forEach((input) => (input.oninput = updateMines));
-minesBox.querySelectorAll(".chips button").forEach((button) => {
+el("#bet").oninput = updateMines;
+minesBox.querySelectorAll(".tool").forEach((button) => {
   button.onclick = () => {
-    el("#" + button.parentElement.dataset.for).value = button.dataset.v === "all" ? coins : button.dataset.v;
+    const { bet, step, bombs } = button.dataset;
+    if (bet) {
+      const value = { half: betValue() / 2, double: betValue() * 2, max: coins }[bet];
+      el("#bet").value = Math.max(1, Math.floor(Math.min(value, coins)));
+    } else {
+      el("#bombs").value = bombs ?? Math.min(Math.max(bombValue() + Number(step), 1), CELLS - 1);
+    }
     updateMines();
   };
 });
@@ -712,3 +729,33 @@ backToGames.onclick = () => showGame(null);
 gamesTab.append(menu, backToGames, fishingBox, pairsBox, minesBox);
 showGame(null);
 document.querySelector('nav [data-tab="games"]').addEventListener("click", () => showGame(null));
+
+// ===== АДМИН-ПАНЕЛЬ =====
+// впиши сюда свой ID из профиля, например: const ADMIN_IDS = [123456789];
+const ADMIN_IDS = [];
+
+const isLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
+
+if (user?.id) {
+  const idText = document.createElement("p");
+  idText.className = "my-id";
+  idText.textContent = `Твой ID: ${user.id}`;
+  $("profile").append(idText);
+}
+
+if (isLocal || ADMIN_IDS.includes(user?.id)) {
+  const panel = document.createElement("div");
+  panel.className = "admin";
+  panel.innerHTML = `<b>🛠 Админ-панель</b>
+    <input type="number" inputmode="numeric" value="1000">
+    <button class="btn" data-act="add">Выдать ⭐</button>
+    <button class="btn" data-act="set">Поставить баланс</button>`;
+  const input = panel.querySelector("input");
+  panel.querySelectorAll("button").forEach((button) => {
+    button.onclick = () => {
+      const value = Math.floor(Number(input.value) || 0);
+      add(button.dataset.act === "set" ? Math.max(value, 0) - coins : Math.max(value, -coins));
+    };
+  });
+  $("stats").after(panel);
+}
