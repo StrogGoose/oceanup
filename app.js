@@ -731,8 +731,8 @@ showGame(null);
 document.querySelector('nav [data-tab="games"]').addEventListener("click", () => showGame(null));
 
 // ===== АДМИН-ПАНЕЛЬ =====
-// впиши сюда свой ID из профиля, например: const ADMIN_IDS = [123456789];
-const ADMIN_IDS = [];
+// ID админов из профиля, нескольких пиши через запятую
+const ADMIN_IDS = [5246066513];
 
 const isLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
 
