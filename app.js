@@ -93,13 +93,16 @@ let audio;
 let muted = load("mute", false);
 const soundButton = document.createElement("button");
 soundButton.id = "sound";
-soundButton.textContent = muted ? "Звук: выключен" : "Звук: включён";
-soundButton.onclick = () => {
-  muted = !muted;
+function setMuted(value) {
+  muted = value;
   save("mute", muted);
   soundButton.textContent = muted ? "Звук: выключен" : "Звук: включён";
-};
+  const round = document.getElementById("pageSound");
+  if (round) round.textContent = muted ? "🔇" : "🔊";
+}
+soundButton.onclick = () => setMuted(!muted);
 $("stats").after(soundButton);
+setMuted(muted);
 
 function beep(freq, delay = 0, length = 0.05) {
   if (muted || !window.AudioContext) return;
@@ -121,22 +124,6 @@ function beep(freq, delay = 0, length = 0.05) {
 function ticks() {
   for (let t = 0, gap = 0.05; t < 2.8; t += gap, gap *= 1.09) beep(700, t, 0.03);
 }
-
-function celebrate(wins) {
-  const rare = wins.some((w) => w.type === "epic" || w.type === "legend");
-  (rare ? [523, 659, 784, 1047] : [523, 784]).forEach((f, i) => beep(f, i * 0.12, 0.25));
-  if (!rare) return;
-  for (let i = 0; i < 60; i++) {
-    const piece = document.createElement("i");
-    piece.className = "confetti";
-    piece.style.left = Math.random() * 100 + "%";
-    piece.style.background = `hsl(${Math.random() * 360} 90% 60%)`;
-    piece.style.animationDelay = Math.random() * 0.5 + "s";
-    piece.onanimationend = () => piece.remove();
-    document.body.append(piece);
-  }
-}
-
 
 // приветствие для новичка, показывается один раз
 if (!load("seen", false)) {
@@ -167,35 +154,57 @@ let count = 1;
 let spinning = false;
 
 const icon = (item) => item.name.split(" ")[0];
+const rarity = { "": "обычный", rare: "редкий", epic: "эпический", legend: "легенда" };
+const CELL = 92; // ширина одной ячейки ленты, должна совпадать с style.css
+const START = 3; // ячейка по центру до прокрутки
+const WIN = 25; // сюда ставится выигранный приз
 const lane = (chest, win) => {
-  // выигранный предмет стоит на 26-м месте
-  const reel = Array.from({ length: 30 }, (_, i) => (i === 25 && win ? win : pick(chest.pool)));
+  const reel = Array.from({ length: 30 }, (_, i) => (i === WIN && win ? win : pick(chest.pool)));
   return `<div class="reel"><div class="strip">${reel
-    .map((i) => `<span>${icon(i)}</span>`)
+    .map((i, n) => `<span class="${i.type}${!win && n === START ? " center" : ""}">${icon(i)}</span>`)
     .join("")}</div></div>`;
 };
+const offset = (strip, n) => strip.parentElement.clientWidth / 2 - (n * CELL + CELL / 2);
 
 function showChest(chest) {
   const total = chest.pool.reduce((sum, i) => sum + i.weight, 0);
+  // самые редкие первыми
+  const drops = [...chest.pool].sort((a, b) => a.weight - b.weight);
   page.innerHTML = `
-    <button class="btn" id="back">← Назад</button>
-    <div class="banner" style="background-image:url(${chest.art})"><span><small>${chest.hook}</small><b>${chest.title}</b></span></div>
-    <p>Баланс: ⭐ <span id="pageCoins"></span></p>
-    <div id="counts">${[1, 3, 5, 10]
-      .map((n) => `<button data-count="${n}">×${n}</button>`)
-      .join("")}</div>
-    <div id="lanes"></div>
-    <p id="result"></p>
-    <h3>Что внутри</h3>
-    <div class="grid three">${chest.pool
-      .map((i) => card(i, `<br>${((i.weight / total) * 100).toFixed(1)}%`))
-      .join("")}</div>
-    <div id="spinBar"><button class="btn" id="spin"></button></div>`;
+    <div class="chestHead">
+      <button id="back">‹ Назад</button>
+      <p class="balance">⭐ <span id="pageCoins"></span></p>
+    </div>
+    <div class="banner chestArt" style="background-image:url(${chest.art})"><span><small>${chest.hook}</small><b>${chest.title}</b></span></div>
+    <div class="machine">
+      <div id="lanes"></div>
+      <p id="result"></p>
+      <div class="controls">
+        <div id="counts">${[1, 3, 5, 10]
+          .map((n) => `<button data-count="${n}">×${n}</button>`)
+          .join("")}<button id="pageSound" aria-label="Звук"></button></div>
+        <button class="btn" id="spin"></button>
+      </div>
+    </div>
+    <h3 class="dropTitle">Сокровища внутри</h3>
+    <div class="drops">${drops
+      .map((i) => {
+        const [emoji, name] = i.name.split(" ");
+        return `<div class="drop ${i.type}"><small>${((i.weight / total) * 100).toFixed(1)}%</small>
+          <span class="icon">${emoji}</span><b>${name}</b>
+          <em>${rarity[i.type]}</em><i>⭐ ${sellPrice[i.type]}</i></div>`;
+      })
+      .join("")}</div>`;
   page.hidden = false;
   page.scrollTop = 0;
+  setMuted(muted);
   $("back").onclick = () => (page.hidden = true);
   $("spin").onclick = () => spin(chest);
-  page.querySelectorAll("#counts button").forEach((button) => {
+  $("pageSound").onclick = () => {
+    setMuted(!muted);
+    if (muted) spinSound.pause();
+  };
+  page.querySelectorAll("#counts button[data-count]").forEach((button) => {
     button.onclick = () => {
       count = Number(button.dataset.count);
       setup(chest);
@@ -209,7 +218,7 @@ function setup(chest) {
   $("lanes").className = count > 1 ? "many" : "";
   $("lanes").innerHTML = Array.from({ length: count }, () => lane(chest)).join("");
   $("lanes").querySelectorAll(".strip").forEach((strip) => {
-    strip.style.transform = `translateX(${strip.parentElement.clientWidth / 2 - 200}px)`;
+    strip.style.transform = `translateX(${offset(strip, START)}px)`;
   });
   $("result").textContent = "";
   update(chest);
@@ -218,7 +227,7 @@ function setup(chest) {
 function update(chest) {
   const price = chest.price * count;
   $("pageCoins").textContent = coins;
-  page.querySelectorAll("#counts button").forEach((button) => {
+  page.querySelectorAll("#counts button[data-count]").forEach((button) => {
     button.classList.toggle("active", Number(button.dataset.count) === count);
     button.disabled = spinning;
   });
@@ -226,7 +235,7 @@ function update(chest) {
   $("spin").disabled = spinning || coins < price;
   $("spin").textContent = spinning ? "Крутим..."
     : coins < price ? `Не хватает ⭐ ${price - coins}`
-    : `Крутить · ${price} ⭐`;
+    : `Открыть за ${price} ⭐`;
 }
 
 function spin(chest) {
@@ -248,7 +257,7 @@ function spin(chest) {
   $("lanes").querySelectorAll(".strip").forEach((strip) => {
     strip.getBoundingClientRect();
     strip.style.transition = `transform ${seconds}s cubic-bezier(.1, .8, .2, 1)`;
-    strip.style.transform = `translateX(${strip.parentElement.clientWidth / 2 - (25 * 80 + 40)}px)`;
+    strip.style.transform = `translateX(${offset(strip, WIN)}px)`;
   });
 
   if (hasSpinSound && !muted) {
@@ -261,7 +270,7 @@ function spin(chest) {
   setTimeout(() => {
     spinning = false;
     spinSound.pause();
-    celebrate(wins);
+    $("lanes").querySelectorAll(".strip").forEach((strip) => strip.children[WIN].classList.add("center"));
     tg?.HapticFeedback?.notificationOccurred("success");
     const summary = {};
     wins.forEach((w) => (summary[w.name] = (summary[w.name] || 0) + 1));

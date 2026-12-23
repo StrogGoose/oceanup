@@ -108,8 +108,6 @@ nav { border-radius: 22px 22px 0 0; box-shadow: 0 -6px 18px #0006; }
 
 /* эффекты */
 #sound { margin-left: auto; margin-right: 8px; background: none; border: 0; font-size: 20px; }
-.confetti { position: fixed; top: -12px; z-index: 7; width: 8px; height: 12px; pointer-events: none; animation: fall 2s ease-in forwards; }
-@keyframes fall { to { transform: translateY(105vh) rotate(720deg); } }
 
 /* приветствие */
 #welcome { position: fixed; inset: 0; z-index: 8; background: #000c; display: grid; place-items: center; }
@@ -129,8 +127,6 @@ nav { border-radius: 22px 22px 0 0; box-shadow: 0 -6px 18px #0006; }
 #lanes .reel { margin: 0 0 8px; }
 #lanes.many .strip span { font-size: 34px; line-height: 52px; }
 #result { min-height: 22px; font-weight: bold; }
-#spinBar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px 18px; background: #021c2d; }
-#spinBar .btn { width: 100%; margin: 0; font-size: 18px; padding: 14px; }
 
 /* картинки сундуков */
 .banner {
@@ -296,3 +292,84 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 .admin input { padding: 10px; border: 0; border-radius: 12px; background: #0b2445; color: #fff; font: bold 20px system-ui; text-align: center; }
 .admin .btn { margin: 0; }
 .my-id { font-size: 13px; color: #9fc6e8; user-select: all; -webkit-user-select: all; }
+
+/* единый стиль кнопок */
+.btn, #mineAction, #sound {
+  padding: 14px 20px; border: 1px solid #ffffff2e; border-radius: 16px;
+  background: linear-gradient(90deg, #5874ff, #7b5cf0); color: #fff;
+  font: 800 16px system-ui, sans-serif; box-shadow: 0 6px 16px #5b6cf055;
+}
+.btn:not(:disabled):active, #mineAction:not(:disabled):active, #sound:active { transform: scale(.97); box-shadow: 0 2px 8px #5b6cf055; }
+.btn:disabled, #mineAction:disabled { opacity: .45; box-shadow: none; }
+.task .btn { padding: 10px 16px; flex: none; }
+.presets .tool.active, #counts button.active, nav button.active { border-color: transparent; background: linear-gradient(90deg, #5874ff, #7b5cf0); }
+nav button.active { box-shadow: 0 0 14px #5b6cf088; }
+
+/* страница сундука: лента и список призов */
+#page { padding: 14px 12px 0; background: #171b2c; }
+#page > * { max-width: 520px; margin-left: auto; margin-right: auto; }
+.chestHead { display: grid; grid-template-columns: 80px 1fr 80px; align-items: center; }
+.chestHead h2 { margin: 0; font-size: 20px; }
+#back { padding: 8px 10px; border: 1px solid #ffffff1f; border-radius: 12px; background: #22273f; color: #fff; font: 700 13px system-ui, sans-serif; }
+#back:disabled { opacity: .4; }
+.chestBalance { margin-top: 8px; margin-bottom: 8px; color: #aab2d5; font-size: 14px; }
+.machine { padding: 12px 0; border: 1px solid #ffffff14; border-radius: 22px; background: #22273f; }
+#lanes .reel { margin: 0 0 8px; padding: 12px 0; background: none; border-radius: 0; }
+#lanes .reel::before, #lanes .reel::after { content: ""; position: absolute; left: 50%; top: 0; bottom: auto; width: 0; height: 0; margin-left: -7px; z-index: 1; background: none; border: 7px solid transparent; border-top-color: #fff; }
+#lanes .reel::after { top: auto; bottom: 0; border-top-color: transparent; border-bottom-color: #fff; }
+#lanes .strip span, #lanes.many .strip span {
+  flex: none; width: 84px; height: 96px; margin: 0 4px; border-radius: 16px;
+  border: 1px solid #ffffff1f; font-size: 44px; line-height: 94px;
+}
+#lanes .strip span.center { transform: scale(1.1); border-color: #ffffff66; }
+#lanes.many .reel { padding: 9px 0; margin-bottom: 4px; }
+#lanes.many .strip span { height: 56px; font-size: 32px; line-height: 54px; }
+#page .strip span, .drop { background: linear-gradient(#59627f, #333a55); }
+#page .strip span.rare, .drop.rare { background: linear-gradient(#3e66b8, #253660); }
+#page .strip span.epic, .drop.epic { background: linear-gradient(#6a46b0, #362a66); }
+#page .strip span.legend, .drop.legend { background: linear-gradient(#c28a2c, #5a3d17); }
+#result { margin: 4px 12px; }
+.controls { position: sticky; z-index: 2; bottom: 0; padding: 8px 12px 4px; background: #22273f; }
+#counts { justify-content: center; gap: 10px; margin-bottom: 12px; }
+#counts button { flex: none; width: 46px; height: 46px; padding: 0; border: 1px solid #ffffff1f; border-radius: 50%; background: #1b2036; font: 800 15px system-ui, sans-serif; }
+#counts #pageSound { margin-left: 6px; font-size: 18px; }
+#spin { width: 100%; margin: 0; font-size: 18px; padding: 15px; }
+.dropTitle { margin-top: 24px; margin-bottom: 12px; font-size: 19px; text-transform: uppercase; letter-spacing: .5px; }
+.dropTitle::before, .dropTitle::after { content: "◆"; margin: 0 10px; font-size: 11px; vertical-align: middle; color: #8b7bff; }
+.drops { padding-bottom: 32px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.drop { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 10px; border-radius: 14px; border-bottom: 3px solid #8e98b8; text-align: left; }
+.drop.rare { border-bottom-color: #3f86ff; }
+.drop.epic { border-bottom-color: #9a5cff; }
+.drop.legend { border-bottom-color: #ffc23d; }
+.drop .icon { align-self: center; margin: 10px 0 8px; font-size: 44px; }
+.drop small { position: absolute; top: 6px; right: 8px; font-size: 10px; color: #ffffffaa; }
+.drop b { font-size: 12px; }
+.drop i { font-style: normal; font-weight: 800; font-size: 12px; }
+
+/* страница сундука в стиле OceanUP */
+#page { background: var(--bg); }
+.chestHead { display: flex; justify-content: space-between; }
+#back, .chestHead .balance { margin: 0; padding: 8px 14px; border: 1px solid #33b8ff66; border-radius: 999px; background: #04142ae6; color: #fff; font: 800 14px system-ui, sans-serif; box-shadow: 0 0 12px #1e8bff44; }
+.chestArt { margin-top: 10px; margin-bottom: 12px; aspect-ratio: 694 / 200; }
+.machine { border: 2px solid #33b8ff80; border-radius: 26px; background: #04142ae6; box-shadow: 0 0 18px #1e8bff55, inset 0 0 24px #1e8bff22; }
+.controls { background: #04142a; border-radius: 0 0 24px 24px; }
+#lanes .reel::before { border-top-color: #4fc3ff; }
+#lanes .reel::after { border-bottom-color: #4fc3ff; }
+#lanes .strip span, #lanes.many .strip span { border-radius: 22px 22px 30px 30px; border: 1px solid #33b8ff44; }
+#lanes .strip span.center { border: 2px solid #7fdcff; box-shadow: 0 0 14px #33b8ffaa; }
+#page .strip span, .drop { background: radial-gradient(circle at 50% 40%, #2a5f99, #0b2445 75%); }
+#page .strip span.rare, .drop.rare { background: radial-gradient(circle at 50% 40%, #1fa8c9, #0b2a55 75%); }
+#page .strip span.epic, .drop.epic { background: radial-gradient(circle at 50% 40%, #8a55e0, #171f55 75%); }
+#page .strip span.legend, .drop.legend { background: radial-gradient(circle at 50% 40%, #e0a62f, #2b2444 75%); }
+#counts button { border-radius: 14px; border-color: #33b8ff33; background: #0b2445; }
+.dropTitle { text-transform: none; font-style: italic; font-weight: 900; font-size: 21px; text-shadow: 0 3px 8px #000c; }
+.dropTitle::before, .dropTitle::after { content: "🐚"; font-style: normal; font-size: 18px; }
+.drops { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.drop, .drop.rare, .drop.epic, .drop.legend { align-items: center; padding: 14px 10px 10px; border: 1px solid #33b8ff44; border-radius: 22px; text-align: center; }
+.drop.rare { border-color: #4fe0ff99; }
+.drop.epic { border-color: #a97bff99; }
+.drop.legend { border-color: #ffd166; box-shadow: 0 0 14px #ffb93d66; }
+.drop .icon { margin: 8px 0 6px; font-size: 52px; }
+.drop b { font-size: 14px; }
+.drop em { font-style: normal; font-size: 11px; color: #9fc6e8; }
+.drop i { margin-top: 6px; padding: 3px 14px; border-radius: 999px; background: #04142acc; }
