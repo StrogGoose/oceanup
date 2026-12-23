@@ -250,3 +250,33 @@ header { position: sticky; justify-content: space-between; }
 .pearl { width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff 0 12%, #e9f6ff 30%, #b9c6f5 65%, #7b86c9); box-shadow: 0 0 8px #cfe8ffaa; }
 #sound { display: block; width: 100%; height: auto; margin: 12px 0 0; padding: 12px; border: 1.5px solid #33b8ff88; border-radius: 16px; background: #021c2db3; color: #fff; font: inherit; }
 nav svg { width: 25px; height: 25px; }
+.star { font-style: normal; font-size: 18px; }
+
+/* фон: отдельный неподвижный слой, чтобы на iPhone картинка не растягивалась */
+:root { --bg: url(img/bg-winter.webp) center / cover no-repeat #0b2750; }
+body { background: #0b2750; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--bg); }
+#page { background: var(--bg); }
+
+/* игра «Мины» */
+.banner.game.tall, .mines-head { aspect-ratio: 900 / 362; }
+.mines-head { display: flex; align-items: center; justify-content: flex-end; margin: 12px 0; padding: 0 5%; background: url(img/game-mines.webp) center / 100% 100% no-repeat; }
+.mines-head span { width: 55%; text-align: center; text-shadow: 0 2px 6px #000c; }
+.mines-head b { display: block; font-size: clamp(18px, 6vw, 26px); font-weight: 900; font-style: italic; color: #ffe27a; }
+.mines-head small { font-size: 12px; font-weight: bold; }
+.mines-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; border: 1.5px solid #33b8ff88; border-radius: 20px; background: #021c2dcc; }
+.mines-panel label { font-size: 12px; color: #bfeaff; text-align: center; }
+.mines-panel input { display: block; width: 100%; margin-top: 4px; padding: 9px; border: 1.5px solid #33b8ff; border-radius: 12px; background: #062a45; color: #fff; font: bold 20px system-ui; text-align: center; }
+.chips { display: flex; gap: 4px; }
+.chips button { flex: 1; min-width: 0; padding: 7px 0; border: 0; border-radius: 10px; background: #0d5286; color: #fff; font-size: 13px; }
+#minesInfo { min-height: 18px; margin: 10px 0; text-align: center; font-weight: bold; }
+#field { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 8px; border: 1.5px solid #33b8ff88; border-radius: 20px; background: #021c2db3; }
+.cell { aspect-ratio: 1; padding: 0; border: 0; border-radius: 14px; background: url(img/mine-tile.webp) center / 100% 100% no-repeat; font-size: clamp(26px, 8vw, 34px); }
+.cell:disabled { opacity: 1; }
+.cell.safe, .cell.boom, .cell.shown { animation: reveal .3s; }
+.cell.safe { background: radial-gradient(circle, #fffbe6, #ffd166); }
+.cell.boom { background: radial-gradient(circle, #ffb088, #d62f2f); }
+.cell.shown { background: #0b4560; opacity: .65; }
+@keyframes reveal { from { transform: rotateY(90deg); } }
+#mineAction { display: block; width: 100%; margin-top: 12px; padding: 14px; font-size: 18px; }
+.banner.game.tall span { width: 50%; } .mines-head span { width: 50%; }
