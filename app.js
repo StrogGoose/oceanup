@@ -322,6 +322,7 @@ moneyBox.className = "money";
 $("stats").after(moneyBox);
 
 function renderProfile() {
+  $("headLevel").textContent = Math.floor(xp / 5) + 1;
   const gifts = items.reduce((sum, i) => sum + (owned[i.name] || 0), 0);
   const rarest = items.filter((i) => found.includes(i.name)).sort((a, b) => b.value - a.value)[0];
   const stats = [
@@ -370,7 +371,7 @@ function renderShop() {
         (active ? "✓ Выбрано" : have ? "Выбрать" : `⭐ ${skin.price}`);
       button.onclick = () => {
         if (!have) {
-          if (!confirm(`Купить «${skin.name}» за ${skin.price} звёзд?`)) return;
+          if (!confirm(`Купить «${skin.name}» за ${currency === "rub" ? `${inRub(skin.price)} ₽` : `${skin.price} звёзд`}?`)) return;
           coins -= skin.price;
           skins.owned.push(skin.id);
         }
@@ -400,7 +401,7 @@ function renderAwards() {
     const claimed = awards.includes(a.id);
     row.className = "task";
     row.innerHTML = `<span>${a.text}<br><small>${Math.min(a.now, a.goal)} из ${a.goal}</small></span>
-      <button class="btn">${claimed ? "✓" : "+" + a.reward}</button>`;
+      <button class="btn">${claimed ? "✓" : "+" + a.reward + " ⭐"}</button>`;
     const button = row.querySelector("button");
     button.disabled = claimed || a.now < a.goal;
     button.onclick = () => { awards.push(a.id); add(a.reward); };
@@ -408,12 +409,82 @@ function renderAwards() {
   }));
 }
 
+// ===== ВАЛЮТА В ШАПКЕ: только меняет вид баланса =====
+const RUB_RATE = 1.6; // рублей за 1 звезду
+let currency = load("currency", "star");
+const inRub = (stars) => (stars * RUB_RATE).toLocaleString("ru-RU", { maximumFractionDigits: 1 });
+const rubles = () => inRub(coins);
+
+// в режиме рублей переписываем все подписи на экране, а считаем всё по-прежнему в звёздах
+function toRub(text) {
+  const amount = (sign, from, to) => sign + inRub(Number(from)) + (to ? "–" + inRub(Number(to)) : "") + " ₽";
+  return text
+    .replace(/(\+?)(\d+)(?:–(\d+))?\s*⭐/g, (_, sign, from, to) => amount(sign, from, to))
+    .replace(/⭐\s*(\+?)(\d+)(?:–(\d+))?/g, (_, sign, from, to) => amount(sign, from, to))
+    .replace(/⭐/g, "₽")
+    .replace("Оборот звёзд", "Оборот в рублях")
+    .replace("Не хватает звёзд", "Не хватает рублей")
+    .replace("Звёзды", "Рубли")
+    .replace(/^звёзды$/, "рубли");
+}
+
+const originals = new WeakMap(); // исходный текст, чтобы вернуть звёзды
+function paint(node) {
+  if (node.nodeType === Node.ELEMENT_NODE) return node.childNodes.forEach(paint);
+  if (node.nodeType !== Node.TEXT_NODE || !node.parentElement) return;
+  // эти места не трогаем: список валют, приветствие, админка
+  if (node.parentElement.closest(".wallet, #welcome, .admin, script")) return;
+  const saved = originals.get(node);
+  const source = saved && saved.shown === node.data ? saved.source : node.data;
+  const shown = currency === "rub" ? toRub(source) : source;
+  originals.set(node, { source, shown });
+  if (node.data !== shown) node.data = shown;
+}
+new MutationObserver((changes) => changes.forEach((change) =>
+  change.type === "characterData" ? paint(change.target) : change.addedNodes.forEach(paint),
+)).observe(document.body, { childList: true, characterData: true, subtree: true });
+paint(document.body);
+
+function showBalance() {
+  const rub = currency === "rub";
+  $("coins").textContent = rub ? rubles() : coins;
+  $("curIcon").textContent = rub ? "₽" : "⭐";
+  document.querySelectorAll("[data-cur]").forEach((button) => {
+    button.classList.toggle("active", button.dataset.cur === currency);
+    button.querySelector("b").textContent = button.dataset.cur === "rub" ? `${rubles()} ₽` : coins;
+  });
+}
+function toggleCurrencies(open) {
+  $("curList").hidden = !open;
+  $("walletBtn").setAttribute("aria-expanded", open);
+}
+$("walletBtn").onclick = () => toggleCurrencies($("curList").hidden);
+document.querySelectorAll("[data-cur]").forEach((button) => {
+  button.onclick = () => {
+    const bet = betValue(); // ставку в минах переводим вместе со всем
+    const roadStars = roadBet();
+    currency = button.dataset.cur;
+    save("currency", currency);
+    showBalance();
+    paint(document.body);
+    setBet(bet);
+    updateMines();
+    setRoadBet(roadStars);
+    if (!run) updateRoad();
+    toggleCurrencies(false);
+  };
+});
+// тап мимо списка закрывает его
+document.addEventListener("pointerdown", (event) => {
+  if (!event.target.closest(".wallet")) toggleCurrencies(false);
+});
+
 function render() {
   save("coins", coins);
   save("oceanup", owned);
   save("day", day);
   save("calendar", calendar);
-  $("coins").textContent = coins;
+  showBalance();
   save("xp", xp);
   save("found", found);
   save("money", money);
@@ -440,7 +511,7 @@ function render() {
     row.className = "task";
     const claimed = day.done.includes(task.id);
     row.innerHTML = `<span>${task.text}</span>
-      <button class="btn">${claimed ? "✓" : "+" + task.reward}</button>`;
+      <button class="btn">${claimed ? "✓" : "+" + task.reward + " ⭐"}</button>`;
     const button = row.querySelector("button");
     button.disabled = claimed || !task.ok;
     button.onclick = () => { day.done.push(task.id); add(task.reward); };
@@ -710,7 +781,7 @@ minesBox.innerHTML = `
       <div><span class="mines-label">Мины</span>
         <div class="mines-row"><button class="tool" data-step="-1">−</button><i>💣</i><input id="bombs" type="number" value="3" readonly><button class="tool" data-step="1">+</button></div>
       </div>
-      <div><span class="mines-label">Звёзды на поле</span><div class="mines-row safe-count">⭐ <b id="safeCount">22</b></div></div>
+      <div><span class="mines-label">Клетки без мин</span><div class="mines-row safe-count">🐚 <b id="safeCount">22</b></div></div>
     </div>
     <div class="presets">${[1, 3, 5, 10, 24].map((n) => `<button class="tool" data-bombs="${n}">${n}</button>`).join("")}</div>
     <button id="mineAction"></button>
@@ -725,7 +796,11 @@ function multiplier(bombs, opened) {
   return opened ? value : 1;
 }
 
-const betValue = () => Math.floor(Number(el("#bet").value) || 0);
+const betValue = () => {
+  const typed = Number(el("#bet").value) || 0;
+  return Math.floor(currency === "rub" ? typed / RUB_RATE + 1e-9 : typed);
+};
+const setBet = (stars) => (el("#bet").value = currency === "rub" ? Math.round(stars * RUB_RATE * 10) / 10 : stars);
 const bombValue = () => Math.min(Math.max(Math.floor(Number(el("#bombs").value) || 1), 1), CELLS - 1);
 const prize = () => Math.floor(round.bet * multiplier(round.bombs, round.opened));
 
@@ -796,7 +871,7 @@ function startRound() {
   const bet = betValue();
   if (bet < 1 || bet > coins) return;
   const bombs = bombValue();
-  el("#bet").value = bet;
+  setBet(bet);
   el("#bombs").value = bombs;
   const mines = new Set();
   while (mines.size < bombs) mines.add(Math.floor(Math.random() * CELLS));
@@ -814,16 +889,298 @@ minesBox.querySelectorAll(".tool").forEach((button) => {
     const { bet, step, bombs } = button.dataset;
     if (bet) {
       const value = { half: betValue() / 2, double: betValue() * 2, max: coins }[bet];
-      el("#bet").value = Math.max(1, Math.floor(Math.min(value, coins)));
+      setBet(Math.max(1, Math.floor(Math.min(value, coins))));
     } else {
       el("#bombs").value = bombs ?? Math.min(Math.max(bombValue() + Number(step), 1), CELLS - 1);
     }
     updateMines();
   };
 });
+setBet(10);
 drawField();
 el("#field").querySelectorAll(".cell").forEach((cell) => (cell.disabled = true));
 updateMines();
+
+// мини-игра «Через течение»: шагай дальше или забирай
+const ROAD_EDGE = 0.93; // перевес игры: чем меньше, тем скромнее выплаты
+// safe: шанс пережить шаг; steps: сколько полос; max: самая большая ставка
+const ROADS = [
+  { name: "Лёгкая", safe: 0.92, steps: 10, max: 100 },
+  { name: "Средняя", safe: 0.85, steps: 9, max: 60 },
+  { name: "Сложная", safe: 0.75, steps: 8, max: 30 },
+  { name: "Хардкор", safe: 0.62, steps: 6, max: 15 },
+];
+// своего зверя положи в img/hero.webp, пока его нет, переходит черепаха
+const HERO_EMOJI = "🐢";
+
+const roadBox = document.createElement("div");
+roadBox.innerHTML = `
+  <div class="road-wrap">
+    <div class="road"><div class="road-track"></div></div>
+    <button class="road-arrow prev" aria-label="Назад по дороге">‹</button>
+    <button class="road-arrow next" aria-label="Вперёд по дороге">›</button>
+  </div>
+  <p class="road-info"></p>
+  <div class="road-actions"><button class="btn road-go"></button><button class="btn road-take"></button></div>
+  <div class="mines-panel">
+    <span class="mines-label">Сумма ставки</span>
+    <div class="mines-row">
+      <i>⭐</i><input class="road-bet" type="number" inputmode="decimal" min="1" step="any" enterkeyhint="done">
+      <button class="tool" data-bet="half">½</button><button class="tool" data-bet="double">2×</button><button class="tool" data-bet="max">МАКС</button>
+    </div>
+    <span class="mines-label road-label">Сложность</span>
+    <div class="road-levels">${ROADS.map((r, i) => `<button class="tool" data-road="${i}">${r.name}</button>`).join("")}</div>
+  </div>`;
+const rq = (selector) => roadBox.querySelector(selector);
+const track = rq(".road-track");
+const betInput = rq(".road-bet");
+let roadLevel = 0;
+let run = null; // { bet, step }
+let jumping = false;
+
+const roadMult = (level, step) => Math.floor((ROAD_EDGE / level.safe ** step) * 100) / 100;
+const roadWin = (bet, step) => Math.floor(bet * roadMult(ROADS[roadLevel], step) + 1e-9);
+const roadBet = () => {
+  const typed = Number(betInput.value) || 0;
+  return Math.floor(currency === "rub" ? typed / RUB_RATE + 1e-9 : typed);
+};
+const setRoadBet = (stars) => (betInput.value = currency === "rub" ? Math.round(stars * RUB_RATE * 10) / 10 : stars);
+// из выигрыша выдаём подарок по его цене, а остаток звёздами
+const GIFT_FROM = 35; // с какой суммы на клетке начинают выпадать подарки
+function roadPrize(win) {
+  if (win < GIFT_FROM) return { gift: null, stars: win };
+  const byValue = [...items].sort((a, b) => b.value - a.value);
+  // берём подарок не дороже 70% выигрыша, чтобы остались и звёзды
+  const gift = byValue.find((i) => i.value <= win * 0.7) ?? byValue.find((i) => i.value <= win) ?? null;
+  return { gift, stars: win - (gift?.value ?? 0) };
+}
+const giftIcon = (gift) => (gift ? gift.name.split(" ")[0] : "⭐");
+
+const hero = document.createElement("div");
+hero.className = "hero";
+hero.innerHTML = `<span class="hero-art">${HERO_EMOJI}</span><b>OceanUP</b>`;
+const heroImage = new Image();
+heroImage.onload = () => hero.querySelector(".hero-art").replaceChildren(heroImage);
+heroImage.src = "img/hero.webp";
+
+// ставит зверя на берег (0) или на полосу и подкручивает дорогу за ним
+function moveHero(step) {
+  const x = step ? 84 + (step - 1) * 96 + 6 : 0;
+  hero.style.transform = `translateX(${x}px)`;
+  rq(".road").scrollTo({ left: Math.max(x - 90, 0), behavior: "smooth" });
+}
+
+// ===== катера плывут постоянно, по своей полосе каждый =====
+const BOATS = ["🚤", "🛥️", "🚢"];
+let traffic = [];
+let hit = null; // катер, который сейчас плывёт в черепаху
+
+function makeBoat(lane, y, speed) {
+  const el = document.createElement("span");
+  el.className = "boat";
+  el.textContent = BOATS[Math.floor(Math.random() * BOATS.length)];
+  el.style.transform = `translateY(${y}px) rotate(-90deg)`;
+  lane.append(el);
+  return { el, lane, y, speed };
+}
+const calmSpeed = () => 80 + Math.random() * 90; // пикселей в секунду
+
+function startTraffic() {
+  hit = null;
+  traffic = [...track.querySelectorAll(".lane")].map((lane) =>
+    makeBoat(lane, -60 - Math.random() * 320, calmSpeed()));
+}
+
+let lastFrame = 0;
+function sail(now) {
+  const step = Math.min((now - lastFrame) / 1000, 0.05);
+  lastFrame = now;
+  requestAnimationFrame(sail);
+  if (!roadBox.offsetParent) return; // игра закрыта
+  traffic.forEach((boat) => {
+    boat.y += boat.speed * step;
+    if (boat.y > track.clientHeight + 10) {
+      // пройденная полоса перекрыта, новые катера туда не заплывают
+      if (boat.lane.classList.contains("passed")) return boat.el.remove();
+      boat.y = -60 - Math.random() * 220;
+      boat.speed = calmSpeed();
+    }
+    boat.el.style.transform = `translateY(${boat.y}px) rotate(-90deg)`;
+  });
+  traffic = traffic.filter((boat) => boat.el.isConnected);
+  if (!hit) return;
+  hit.boat.y = Math.min(hit.boat.y + hit.boat.speed * step, track.clientHeight / 2 - 70);
+  hit.boat.el.style.transform = `translateY(${hit.boat.y}px) rotate(-90deg)`;
+  if (hit.boat.y >= track.clientHeight / 2 - 70 && now >= hit.landed) {
+    const { done } = hit;
+    hit = null;
+    done();
+  }
+}
+requestAnimationFrame(sail);
+
+function buildRoad() {
+  const level = ROADS[roadLevel];
+  const bet = Math.max(roadBet(), 0);
+  track.innerHTML = `<div class="shore"><span>🌴</span><span>⚓</span></div>` +
+    Array.from({ length: level.steps }, (_, i) => {
+      const mult = roadMult(level, i + 1);
+      return `<div class="lane">
+        <span class="lane-prize">${giftIcon(roadPrize(roadWin(bet, i + 1)).gift)}</span>
+        <span class="lane-win">⭐ ${roadWin(bet, i + 1)}</span>
+        <span class="lane-plate"></span>
+        <span class="lane-mult">×${mult.toFixed(2)}</span></div>`;
+    }).join("");
+  hero.className = "hero";
+  track.append(hero);
+  startTraffic();
+  moveHero(0);
+}
+
+function updateRoad() {
+  const level = ROADS[roadLevel];
+  const go = rq(".road-go");
+  const take = rq(".road-take");
+  roadBox.querySelectorAll(".road-bet, .tool").forEach((x) => (x.disabled = Boolean(run) || jumping));
+  roadBox.querySelectorAll("[data-road]").forEach((x, i) => x.classList.toggle("active", i === roadLevel));
+  take.hidden = !run;
+  if (run) {
+    go.disabled = jumping;
+    go.textContent = "Шаг вперёд";
+    take.disabled = jumping || !run.step;
+    if (run.step) {
+      const { gift, stars } = roadPrize(roadWin(run.bet, run.step));
+      take.textContent = gift ? `Забрать ${giftIcon(gift)} + ${stars} ⭐` : `Забрать ${stars} ⭐`;
+    } else take.textContent = "Забрать";
+    rq(".road-info").textContent = run.step ? "Идёшь дальше или забираешь?" : "Делай первый шаг";
+    return;
+  }
+  const bet = roadBet();
+  go.disabled = jumping || bet < 1 || bet > coins || bet > level.max;
+  go.textContent = bet > level.max ? "Ставка выше максимума" : bet > coins ? "Не хватает звёзд" : bet < 1 ? "Укажи ставку" : "Начать игру";
+  rq(".road-info").textContent = `Шанс пройти шаг ${Math.round(level.safe * 100)}% · максимум ставки ${level.max} ⭐`;
+}
+
+function endRun(message) {
+  run = null;
+  jumping = false;
+  updateRoad();
+  rq(".road-info").textContent = message;
+}
+
+function takeRoad() {
+  if (!run || jumping || !run.step) return;
+  const win = roadWin(run.bet, run.step);
+  const { gift, stars } = roadPrize(win);
+  if (gift) gain(gift);
+  money.won += win;
+  add(stars);
+  hero.classList.add("happy");
+  endRun(gift ? `Твой приз: ${gift.name} и ${stars} ⭐` : `Забрано ${stars} ⭐`);
+}
+
+function stepRoad() {
+  if (jumping) return;
+  if (!run) {
+    const bet = roadBet();
+    if (bet < 1 || bet > coins || bet > ROADS[roadLevel].max) return;
+    setRoadBet(bet);
+    buildRoad();
+    run = { bet, step: 0 };
+    money.turnover += bet;
+    add(-bet);
+    updateRoad();
+    // показываем поле вместе с кнопками
+    rq(".road").scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+  const level = ROADS[roadLevel];
+  const next = run.step + 1;
+  const lane = track.querySelectorAll(".lane")[next - 1];
+  const alive = Math.random() < level.safe;
+  jumping = true;
+  updateRoad();
+  moveHero(next);
+  hero.classList.remove("hop");
+  hero.getBoundingClientRect();
+  hero.classList.add("hop");
+  const ambient = traffic.find((boat) => boat.lane === lane);
+  const landed = performance.now() + 250;
+  const crash = () => {
+    hero.classList.add("dead");
+    lane.classList.add("crash");
+    tg?.HapticFeedback?.notificationOccurred("error");
+    endRun(`Сбило катером! Ставка ${bet} ⭐ сгорела`);
+  };
+  const bet = run.bet;
+
+  if (!alive) {
+    ambient?.el.remove();
+    traffic = traffic.filter((b) => b !== ambient);
+    const hitY = track.clientHeight / 2 - 70;
+    hit = { boat: makeBoat(lane, -60, (hitY + 60) / 0.25), landed, done: crash };
+    return;
+  }
+
+  // полоса пройдена: катер успевает уплыть, новые не заходят
+  if (ambient) {
+    if (ambient.y > -50) ambient.speed = 520;
+    else {
+      ambient.el.remove();
+      traffic = traffic.filter((b) => b !== ambient);
+    }
+  }
+  setTimeout(() => {
+    lane.classList.add("passed");
+    run.step = next;
+    jumping = false;
+    tg?.HapticFeedback?.impactOccurred("light");
+    if (next === level.steps) return takeRoad();
+    updateRoad();
+  }, 450);
+}
+
+const roadView = rq(".road");
+let drag = null;
+roadView.onpointerdown = (event) => {
+  if (event.pointerType === "mouse") drag = { x: event.clientX, left: roadView.scrollLeft };
+};
+window.addEventListener("pointermove", (event) => {
+  if (drag) roadView.scrollLeft = drag.left - (event.clientX - drag.x);
+});
+window.addEventListener("pointerup", () => (drag = null));
+roadView.addEventListener("wheel", (event) => {
+  if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+  const before = roadView.scrollLeft;
+  roadView.scrollLeft += event.deltaY;
+  if (roadView.scrollLeft !== before) event.preventDefault();
+}, { passive: false });
+rq(".road-arrow.prev").onclick = () => roadView.scrollBy({ left: -192, behavior: "smooth" });
+rq(".road-arrow.next").onclick = () => roadView.scrollBy({ left: 192, behavior: "smooth" });
+
+rq(".road-go").onclick = stepRoad;
+rq(".road-take").onclick = takeRoad;
+betInput.oninput = () => { buildRoad(); updateRoad(); };
+roadBox.querySelectorAll("[data-road]").forEach((button) => {
+  button.onclick = () => {
+    roadLevel = Number(button.dataset.road);
+    setRoadBet(Math.min(roadBet(), ROADS[roadLevel].max));
+    buildRoad();
+    updateRoad();
+  };
+});
+roadBox.querySelectorAll("[data-bet]").forEach((button) => {
+  button.onclick = () => {
+    const { max } = ROADS[roadLevel];
+    const value = { half: roadBet() / 2, double: roadBet() * 2, max }[button.dataset.bet];
+    setRoadBet(Math.max(1, Math.floor(Math.min(value, max, coins))));
+    buildRoad();
+    updateRoad();
+  };
+});
+setRoadBet(5);
+buildRoad();
+updateRoad();
 
 // меню игр: плашка открывает свою игру
 const gamesTab = $("games");
@@ -847,6 +1204,8 @@ function showGame(box) {
   pairsBox.hidden = box !== pairsBox;
   minesBox.hidden = box !== minesBox;
   if (box === minesBox) updateMines();
+  roadBox.hidden = box !== roadBox;
+  if (box === roadBox && !run) { buildRoad(); updateRoad(); }
 }
 
 [
@@ -866,8 +1225,14 @@ function showGame(box) {
   menu.append(button);
 });
 
+const roadButton = document.createElement("button");
+roadButton.className = "banner game upBanner";
+roadButton.innerHTML = `<span class="upArrow">${HERO_EMOJI}</span><span><small>🌊 Шаг за шагом</small><b>ЧЕРЕЗ ТЕЧЕНИЕ</b><em>до ×16</em></span>`;
+roadButton.onclick = () => showGame(roadBox);
+menu.append(roadButton);
+
 backToGames.onclick = () => showGame(null);
-gamesTab.append(menu, backToGames, fishingBox, pairsBox, minesBox);
+gamesTab.append(menu, backToGames, fishingBox, pairsBox, minesBox, roadBox);
 showGame(null);
 document.querySelector('nav [data-tab="games"]').addEventListener("click", () => showGame(null));
 

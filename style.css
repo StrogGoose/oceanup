@@ -478,3 +478,101 @@ body:has(#page:not([hidden])) main, body:has(#upgrade:not([hidden])) main { visi
 html, body, #page, #upgrade { touch-action: pan-x pan-y; }
 input { font-size: max(16px, 1em); }
 .mines-row input { font-size: 20px; }
+
+/* новая шапка: логотип слева, звёзды и аватарка справа */
+header {
+  display: flex; align-items: center; justify-content: flex-start; gap: 10px;
+  top: 6px; margin: 6px 8px 0; padding: 10px 10px 10px 16px; aspect-ratio: auto;
+  border: 1px solid #33b8ff55; border-radius: 26px; background: #04142af2;
+  box-shadow: 0 6px 18px #0008, inset 0 0 20px #1e8bff22; filter: none;
+}
+.logoText { display: flex; flex-direction: column; margin-right: auto; line-height: 1; }
+.logoText b { font-size: clamp(23px, 7vw, 29px); font-weight: 900; font-style: italic; letter-spacing: -.5px; text-shadow: 0 3px 0 #0b4a8a; }
+.logoText b span { color: #4fc3ff; text-shadow: 0 3px 0 #123a78; }
+.logoText svg { align-self: flex-end; width: 58px; height: 10px; margin-top: 2px; fill: none; stroke: #4fc3ff; stroke-width: 3; stroke-linecap: round; }
+header .balance { min-width: 92px; justify-content: flex-start; margin: 0; padding: 5px 16px 5px 5px; border: 1px solid #33b8ff66; border-radius: 999px; background: #0b2445; color: #fff; font-size: 18px; box-shadow: none; }
+header .balance .star { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #5874ff, #7b5cf0); font-size: 18px; }
+.meWrap { position: relative; flex: none; }
+header #me { width: 48px; height: 48px; }
+#headLevel { position: absolute; right: -4px; bottom: -3px; min-width: 20px; height: 20px; padding: 0 4px; border: 2px solid #04142a; border-radius: 999px; background: #ffd166; color: #04142a; font-size: 11px; font-weight: 900; line-height: 16px; text-align: center; pointer-events: none; }
+header .balance .star { flex: none; }
+
+/* список валют */
+.wallet { position: relative; }
+header .balance { display: flex; align-items: center; color: #fff; font-family: inherit; font-weight: 900; }
+.chev { width: 7px; height: 7px; margin: -4px 0 0 4px; border: solid #9fc6e8; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); transition: transform .2s; }
+#walletBtn[aria-expanded="true"] .chev { margin-top: 4px; transform: rotate(225deg); }
+#curList { position: absolute; top: calc(100% + 10px); right: 0; width: 220px; padding: 8px; border: 1px solid #33b8ff66; border-radius: 20px; background: #04142a; box-shadow: 0 10px 28px #000b; }
+#curList[hidden] { display: none; }
+#curList button { display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 4px; padding: 8px; border: 1px solid transparent; border-radius: 14px; background: none; color: #fff; font: 700 14px system-ui, sans-serif; }
+#curList button.active { border-color: #33b8ff66; background: #0b2445; }
+#curList i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #5874ff, #7b5cf0); font-style: normal; }
+#curList b { margin-left: auto; color: #ffe27a; }
+#curList small { display: block; padding: 4px 6px 0; font-size: 11px; color: #9fc6e8; }
+
+/* логотип проекта в шапке */
+header { padding-top: 6px; padding-bottom: 6px; padding-left: 12px; }
+.logoText { align-items: center; gap: 1px; margin-right: auto; }
+.logoText .mark { height: 40px; width: auto; }
+.logoText .word-art { height: 18px; width: auto; }
+.mines-row input { width: 100%; }
+
+/* через течение */
+.road-title { margin: 12px auto; padding: 8px; border: 1px solid #33b8ff55; border-radius: 20px; background: #04142ae6; text-align: center; }
+.road-title b { display: block; font-size: 22px; font-weight: 900; font-style: italic; color: #ffe27a; }
+.road-title small { font-size: 12px; color: #bfeaff; }
+.road { overflow-x: auto; scrollbar-width: none; border: 2px solid #33b8ff80; border-radius: 24px; background: #0d4f8f; box-shadow: 0 0 18px #1e8bff55; }
+.road::-webkit-scrollbar { display: none; }
+.road-track { position: relative; display: flex; width: max-content; height: 290px; }
+.shore { display: flex; flex-direction: column; justify-content: space-between; align-items: center; width: 84px; padding: 16px 0; border-right: 4px solid #ffe2a6; background: linear-gradient(90deg, #c99a54, #f0ce8a); font-size: 34px; }
+.lane { position: relative; display: flex; flex-direction: column; align-items: center; width: 86px; padding-top: 14px; overflow: hidden; border-right: 3px dashed #ffffff40; background: repeating-linear-gradient(170deg, #ffffff00 0 26px, #ffffff0f 26px 34px); }
+.lane-prize { display: grid; place-items: center; width: 54px; height: 54px; border: 2px solid #7fdcff88; border-radius: 50%; background: #04142ae6; font-size: 30px; }
+.lane-win { z-index: 1; margin-top: -6px; padding: 2px 8px; border-radius: 999px; background: #04142a; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.lane-plate { width: 64px; height: 64px; margin: auto 0; border: 3px dashed #bfeaff77; border-radius: 50%; background: #0b2a55aa; }
+.lane-mult { margin-bottom: 14px; padding: 4px 8px; border-radius: 10px; background: #eaf8ff; color: #0b2a55; font-size: 13px; font-weight: 900; }
+.lane.passed .lane-plate { border-style: solid; border-color: #5dffc0; background: #0f8f6a88; }
+.lane.passed .lane-mult { background: #5dffc0; }
+.lane.crash .lane-plate { border-color: #ff6b6b; background: #8f1f2f88; }
+.hero { position: absolute; left: 0; top: 108px; z-index: 2; display: flex; flex-direction: column; align-items: center; width: 76px; transition: transform .4s ease-in-out; pointer-events: none; }
+.hero-art { display: block; font-size: 52px; line-height: 60px; transform: scaleX(-1); }
+.hero-art img { display: block; width: 72px; height: 66px; object-fit: contain; transform: scaleX(-1); }
+.hero b { margin-top: -4px; padding: 1px 7px; border-radius: 999px; background: #04142a; font-size: 10px; font-style: italic; color: #4fc3ff; }
+.hero.hop .hero-art { animation: hop .4s ease-out; }
+@keyframes hop { 50% { translate: 0 -22px; } }
+.hero.dead .hero-art { opacity: .5; rotate: 160deg; }
+.hero.happy .hero-art { animation: hop .4s ease-out 2; }
+.boat { position: absolute; top: 0; left: 20px; z-index: 3; width: 46px; font-size: 42px; line-height: 50px; text-align: center; pointer-events: none; will-change: transform; }
+.lane-prize, .lane-win { position: relative; z-index: 4; }
+.lane.passed::before { content: ""; position: absolute; top: 92px; left: 8px; right: 8px; height: 9px; border-radius: 5px; background: repeating-linear-gradient(45deg, #ffd166 0 8px, #04142a 8px 16px); }
+.road-info { min-height: 20px; margin: 10px 0; text-align: center; font-size: 13px; font-weight: bold; }
+.road-label { margin-top: 10px; }
+.road-levels { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.road-levels .tool { padding: 11px 0; }
+.road-levels .tool.active { border-color: transparent; background: linear-gradient(90deg, #5874ff, #7b5cf0); }
+.road-actions { display: flex; gap: 8px; margin-top: 10px; }
+.road-actions .btn { flex: 1; margin: 0; }
+.road-actions .btn[hidden] { display: none; }
+.mines-row .road-bet { flex: 1; min-width: 0; border: 0; background: none; color: #fff; font: 900 20px system-ui; }
+.tool { color: #fff; }
+
+/* поле побольше */
+.road { margin-top: 10px; }
+.road-track { height: clamp(330px, 52vh, 460px); }
+.lane { width: 96px; }
+.lane-prize { width: 62px; height: 62px; font-size: 36px; }
+.lane-win { font-size: 13px; }
+.lane-plate { width: 76px; height: 76px; }
+.hero { top: calc(50% - 50px); width: 84px; }
+.hero-art { font-size: 62px; line-height: 70px; }
+.hero-art img { width: 82px; height: 76px; }
+.boat { left: 25px; font-size: 48px; }
+.road-actions { margin: 0 0 4px; scroll-margin-bottom: 110px; }
+.road-actions .btn { padding: 16px 8px; }
+.road { scroll-margin-top: calc(var(--head, 90px) + 8px); }
+
+/* пролистывание дороги */
+.road-wrap { position: relative; }
+.road { cursor: grab; user-select: none; -webkit-overflow-scrolling: touch; }
+.road-arrow { position: absolute; top: 68%; z-index: 5; width: 36px; height: 48px; border: 1px solid #33b8ff88; border-radius: 14px; background: #04142ad9; color: #fff; font: 800 26px system-ui, sans-serif; }
+.road-arrow.prev { left: 6px; }
+.road-arrow.next { right: 6px; }
