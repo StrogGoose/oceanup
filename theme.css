@@ -1,0 +1,154 @@
+/* ===== ПРЕМИУМ: чёрное + белое + холодный синий =====
+   Пробное оформление. Чтобы вернуть прежнее, убери из index.html строку с theme.css */
+@property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+:root { --line: #ffffff17; --soft: #8b93a5; --blue: #5aa9ff; --panel: #0c0d11; }
+html body { background: #040405; color: #f5f7fb; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+html body::before { background: var(--bg); }
+/* медленное холодное свечение на фоне */
+html body::after { content: ""; position: fixed; inset: -30% -30% auto; height: 80vh; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, #2f7dff26, transparent); animation: drift 14s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translate(-18%, 0); } to { transform: translate(18%, 30%); } }
+
+html body h2 { margin: 18px 2px 12px; font-size: 22px; font-weight: 700; font-style: normal; letter-spacing: -.02em; text-align: left; color: #fff; text-shadow: none; }
+html body h3 { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--soft); text-shadow: none; }
+#chests > p { margin: -4px 2px 14px; font-size: 12px; color: var(--soft); }
+
+/* шапка и нижнее меню */
+html body header { border: 1px solid var(--line); border-radius: 22px; background: #0a0b0ed9; box-shadow: 0 10px 30px #000a; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+html body header .balance { border-color: var(--line); background: #ffffff0a; font-size: 16px; }
+html body header .balance .star, html body #curList i { background: #fff; color: #000; }
+html body .logoText .mark { height: 36px; } html body .logoText .word-art { height: 16px; }
+html body header #me { border-width: 1.5px; }
+html body #headLevel { background: #fff; border-color: #040405; color: #000; }
+html body #curList { border-color: var(--line); background: #0c0d11; }
+html body #curList button.active { border-color: var(--line); background: #ffffff0d; }
+html body #curList b { color: #fff; } html body #curList small { color: var(--soft); }
+html body nav { border: 1px solid var(--line); background: #0a0b0ee6; box-shadow: 0 10px 30px #000a; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+html body nav button { color: #6d7484; }
+html body nav button.active { background: #fff; color: #000; box-shadow: 0 0 22px #5aa9ff66; }
+
+/* кнопки: белые, с бегущим бликом */
+html body .btn, html body #mineAction, html body #sound {
+  border: 0; border-radius: 16px; color: #05060a; font-weight: 800;
+  background: linear-gradient(110deg, #fff 40%, #bcd9ff 50%, #fff 60%) 0 0 / 250% 100%;
+  box-shadow: 0 8px 24px #5aa9ff2e; animation: shine 4.5s linear infinite; }
+html body .btn:disabled, html body #mineAction:disabled { opacity: .28; animation: none; box-shadow: none; }
+@keyframes shine { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+
+/* компактные карточки сундуков и игр */
+html body #chestList, html body .gameMenu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+html body .gameMenu[hidden] { display: none; }
+html body .banner { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  width: 100%; min-width: 0; aspect-ratio: auto; margin: 0; padding: 14px 8px 12px; gap: 8px; border: 0; border-radius: 22px; color: #fff; box-shadow: none;
+  background: radial-gradient(120% 75% at 50% 0, #1b2b4a, transparent 70%), var(--panel) !important; animation: rise .5s ease-out backwards; }
+html body .banner:nth-child(2) { animation-delay: .06s; } html body .banner:nth-child(3) { animation-delay: .12s; }
+html body .banner:nth-child(4) { animation-delay: .18s; } html body .banner:nth-child(5) { animation-delay: .24s; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+html body .banner:active { transform: scale(.97); }
+/* по рамке бежит сине-белый луч */
+html body .banner::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--a), #ffffff14 0 62%, #2f7dff 76%, #fff 84%, #ffffff14 92%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: orbit 4s linear infinite; }
+html body .banner:nth-child(even)::after { animation-delay: -2s; }
+@keyframes orbit { to { --a: 360deg; } }
+html body .banner::before { content: ""; flex: none; width: 58px; height: 58px; margin: 4px 0;
+  background: linear-gradient(135deg, #fff 30%, #5aa9ff); -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
+  animation: hover 3.6s ease-in-out infinite; }
+@keyframes hover { 50% { transform: translateY(-5px); } }
+html body .banner .upArrow { display: none; }
+html body .banner > span:last-child { display: flex; flex: 1; flex-direction: column; align-items: center; gap: 4px; width: 100%; margin: 0; text-shadow: none; }
+html body .banner small { font-size: 10px; font-weight: 600; letter-spacing: .02em; color: var(--soft); }
+html body .banner b { font-size: 13px; font-weight: 800; font-style: normal; letter-spacing: .04em; color: #fff; text-shadow: none; text-align: center; }
+html body .banner em { margin-top: auto; padding: 5px 14px; border: 1px solid var(--line); border-radius: 999px; background: #ffffff0d; font-size: 12px; }
+/* последняя нечётная карточка во всю ширину */
+html body .gameMenu .banner:last-child:nth-child(odd) { grid-column: 1 / -1; }
+html body .upBanner:not(.game) { margin-top: 10px; }
+
+/* плашка внутри сундука и заголовки игр */
+html body .chestArt, html body .mines-head, html body .fish-head { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; aspect-ratio: auto; margin: 10px 0; padding: 14px 18px; border: 1px solid var(--line); border-radius: 20px; background: radial-gradient(90% 140% at 0 50%, #1b2b4a, transparent 70%), var(--panel) !important; }
+html body .chestArt::after { display: none; }
+html body .chestArt::before, html body .mines-head::before, html body .fish-head::before { content: ""; flex: none; width: 46px; height: 46px; margin: 0;
+  background: linear-gradient(135deg, #fff 30%, #5aa9ff); -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+html body .chestArt > span:last-child, html body .mines-head span, html body .fish-head span { flex: 1; width: auto; align-items: flex-start; text-align: left; text-shadow: none; }
+html body .mines-head b, html body .fish-head b, html body .pairs-head h2, html body .upTitle { font-style: normal; font-size: 17px; letter-spacing: .04em; color: #fff; text-shadow: none; }
+html body .mines-head small, html body .fish-head small { color: var(--soft); }
+
+/* панели */
+html body .machine, html body .mines-panel, html body .upPanel, html body .pond, html body .slot, html body .winCard, html body #welcome .box,
+html body .task, html body .card, html body .money div, html body #levels button, html body .upTitle, html body .pairs-info span {
+  border: 1px solid var(--line); background: var(--panel); box-shadow: none; }
+html body .controls { background: var(--panel); }
+html body #page, html body #upgrade { background: var(--bg); }
+html body #back, html body #upBack { border-color: var(--line); background: var(--panel); box-shadow: none; }
+html body #page .strip span, html body .drop { border-color: var(--line); background: radial-gradient(circle at 50% 30%, #1d222e, #0d0e12 75%); }
+html body #page .strip span.rare, html body .drop.rare { background: radial-gradient(circle at 50% 30%, #14407a, #0d0e12 75%); border-color: #5aa9ff66; }
+html body #page .strip span.epic, html body .drop.epic { background: radial-gradient(circle at 50% 30%, #3a2a80, #0d0e12 75%); border-color: #9c87ff66; }
+html body #page .strip span.legend, html body .drop.legend { background: radial-gradient(circle at 50% 30%, #6e5a2a, #0d0e12 75%); border-color: #ffe3a366; box-shadow: none; }
+html body #page .strip span.stars, html body .drop.stars { background: radial-gradient(circle at 50% 30%, #5b6577, #0d0e12 75%); border-color: #ffffff55; }
+html body #lanes .strip span.center { border-color: #fff; box-shadow: 0 0 18px #5aa9ff88; }
+html body #lanes .reel::before { border-top-color: #fff; } html body #lanes .reel::after { border-bottom-color: #fff; }
+html body #counts button, html body .tool, html body .quick button, html body .winRow, html body .mines-row, html body .winRow button, html body .ghost { border-color: var(--line); background: #ffffff0a; }
+html body #counts button.active, html body .presets .tool.active, html body .road-levels .tool.active, html body .winRow button.up { border-color: transparent; background: #fff; color: #000; }
+html body .dropTitle { font-style: normal; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--soft); }
+html body .dropTitle::before, html body .dropTitle::after { content: ""; display: inline-block; width: 22px; height: 1px; background: #ffffff33; }
+html body .drop i, html body .slot i, html body .winRow small, html body #levels i, html body .money b, html body .dialCore span, html body .mines-label, html body .money span, html body .upEmpty, html body .road-title small { color: #dbe6fa; }
+html body #levels button.active { border-color: #fff; background: #ffffff12; box-shadow: 0 0 18px #5aa9ff55; }
+html body .dial { background: conic-gradient(#fff var(--p), #1a1d25 var(--p)); box-shadow: 0 0 26px #5aa9ff44; }
+html body .dialCore { background: #0a0b0e; }
+html body #needle i { border-top-color: var(--blue); filter: drop-shadow(0 0 6px #5aa9ff); }
+html body #sea { background: radial-gradient(circle at 50% 0, #17355f, transparent 65%), linear-gradient(#0b1424, #05070c); }
+html body #timeBar, html body .progress i { background: linear-gradient(90deg, #2f7dff, #fff); }
+html body .progress { background: #ffffff12; }
+
+/* мины и пары без картинок */
+html body .cell, html body .back { border: 1px solid #ffffff1f; background: linear-gradient(150deg, #1c202b, #0b0c10); box-shadow: inset 0 1px 0 #ffffff14; }
+html body .back { border-radius: 14px; }
+html body .back::after { content: ""; position: absolute; top: 50%; left: 50%; width: 34%; aspect-ratio: 1; transform: translate(-50%, -50%) rotate(45deg); border: 1.5px solid #5aa9ff99; border-radius: 6px; box-shadow: 0 0 14px #5aa9ff44; }
+html body .front { border-color: #fff; background: radial-gradient(circle, #fff, #cfe2ff); }
+html body .cell.safe { background: radial-gradient(circle, #fff, #a9ccff); }
+html body .cell.boom { background: radial-gradient(circle, #ff8a8a, #7a1620); }
+html body .cell.shown { background: #101218; }
+
+/* через течение */
+html body .road { border: 1px solid var(--line); background: #090d16; box-shadow: none; }
+html body .shore { border-right: 1px solid #ffffff55; background: linear-gradient(90deg, #15171d, #23262f); }
+html body .lane { border-right: 1px dashed #ffffff26; background: repeating-linear-gradient(170deg, #0000 0 26px, #5aa9ff0a 26px 34px); }
+html body .lane-prize, html body .lane-win { border-color: var(--line); background: #0c0d11; }
+html body .lane-plate { border: 1.5px solid #ffffff2e; background: #ffffff08; }
+html body .lane.passed .lane-plate { border-color: #fff; background: #5aa9ff33; }
+html body .lane.passed .lane-mult { background: var(--blue); color: #000; }
+html body .lane.crash .lane-plate { border-color: #ff5d6c; background: #ff5d6c33; }
+html body .hero b { background: #fff; color: #000; }
+html body .road-arrow { border-color: var(--line); background: #0c0d11d9; }
+
+/* профиль и бонусы */
+html body .ava-star { display: none; }
+html body .stat { aspect-ratio: auto; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; min-width: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel) !important; box-shadow: none; }
+html body .stat span { color: var(--soft); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+html body .stat b { font-size: 22px; } html body .stat b.long { font-size: 17px; }
+html body #userName { text-align: center; }
+html body #userName::before, html body #userName::after { display: none; }
+html body .card.legend { border-color: #fff; box-shadow: 0 0 18px #5aa9ff55; }
+
+@media (prefers-reduced-motion: reduce) { html body *, html body *::before, html body *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; } html body .strip { animation: none; } }
+
+/* значки вместо картинок */
+html body [data-art="gift"] { --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%278%27%20y%3D%2720%27%20width%3D%2732%27%20height%3D%2721%27%20rx%3D%273%27/%3E%3Crect%20x%3D%276%27%20y%3D%2713%27%20width%3D%2736%27%20height%3D%277%27%20rx%3D%272%27/%3E%3Cpath%20d%3D%27M24%2013v28%27/%3E%3Cpath%20d%3D%27M24%2013c-3-8-12-8-10-3%201%203%206%203%2010%203%204%200%209%200%2010-3%202-5-7-5-10%203%27/%3E%3C/svg%3E"); }
+html body [data-art="pearl"] { --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2728%27%20r%3D%276%27/%3E%3Cpath%20d%3D%27M6%2025C7%2013%2015%208%2024%208s17%205%2018%2017M6%2025c4%2011%2011%2015%2018%2015s14-4%2018-15M24%208v10M14%2011l4%209M34%2011l-4%209%27/%3E%3C/svg%3E"); }
+html body [data-art="dolphin"] { --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%2015c6-5%209%205%2015%200s9%205%2015%200%206%200%208%201M5%2025c6-5%209%205%2015%200s9%205%2015%200%206%200%208%201M5%2035c6-5%209%205%2015%200s9%205%2015%200%206%200%208%201%27/%3E%3C/svg%3E"); }
+html body [data-art="anchor"] { --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2710%27%20r%3D%274%27/%3E%3Cpath%20d%3D%27M24%2014v28M15%2020h18M8%2029c1%208%208%2013%2016%2013s15-5%2016-13M8%2029l-3%205M8%2029l6%203M40%2029l3%205M40%2029l-6%203%27/%3E%3C/svg%3E"); }
+html body [data-art="fishing"] { --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M8%2024c6-10%2020-12%2028%200-8%2012-22%2010-28%200zM36%2024l8-8v16z%27/%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2721%27%20r%3D%271.6%27/%3E%3C/svg%3E"); }
+html body [data-art="pairs"] { --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%277%27%20y%3D%2710%27%20width%3D%2721%27%20height%3D%2729%27%20rx%3D%274%27%20transform%3D%27rotate%28-9%2017%2024%29%27/%3E%3Crect%20x%3D%2721%27%20y%3D%2710%27%20width%3D%2721%27%20height%3D%2729%27%20rx%3D%274%27%20transform%3D%27rotate%289%2031%2024%29%27/%3E%3Cpath%20d%3D%27M32%2019l3%205-4%206-3-6z%27/%3E%3C/svg%3E"); }
+html body [data-art="mines"] { --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2724%27%20r%3D%2711%27/%3E%3Cpath%20d%3D%27M24%206v7M24%2035v7M6%2024h7M35%2024h7M11%2011l5%205M32%2032l5%205M11%2037l5-5M32%2016l5-5%27/%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%2720%27%20r%3D%272%27/%3E%3C/svg%3E"); }
+html body [data-art="road"] { --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cellipse%20cx%3D%2722%27%20cy%3D%2726%27%20rx%3D%2713%27%20ry%3D%2711%27/%3E%3Ccircle%20cx%3D%2739%27%20cy%3D%2722%27%20r%3D%275%27/%3E%3Cpath%20d%3D%27M13%2034l-4%206M30%2035l3%206M12%2019l-5-5M31%2018l4-6M9%2026H4M16%2026l6-7%206%207-6%207z%27/%3E%3C/svg%3E"); }
+html body [data-art="upgrade"] { --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M10%2026l14-14%2014%2014M10%2037l14-14%2014%2014%27/%3E%3C/svg%3E"); }
+html body .gameMenu > h2 { grid-column: 1 / -1; margin-bottom: 2px; }
+html body .gameMenu .banner.game.tall { aspect-ratio: auto; }
+html body .gameMenu .banner:last-child:nth-child(odd) { grid-column: auto; }
+html body .gameMenu .banner.game { margin: 0; }
+/* в меню игр первый ребёнок заголовок, поэтому одинокая последняя карточка чётная */
+html body .gameMenu .banner:last-child:nth-child(even) { grid-column: 1 / -1; }
+html body #games > .btn { width: auto; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: #fff; font-size: 13px; box-shadow: none; animation: none; }
+html body #games > .btn[hidden] { display: none; }
+html body .banner em { white-space: nowrap; }

@@ -185,7 +185,7 @@ function showChest(chest) {
     <div class="chestHead">
       <button id="back">‹ Назад</button>
     </div>
-    <div class="banner chestArt" style="background-image:url(${chest.art})"><span><small>${chest.hook}</small><b>${chest.title}</b></span></div>
+    <div class="banner chestArt" data-art="${chest.art.match(/chest-(\w+)/)[1]}" style="background-image:url(${chest.art})"><span><small>${chest.hook}</small><b>${chest.title}</b></span></div>
     <div class="machine">
       <div id="lanes"></div>
       <p id="result"></p>
@@ -342,9 +342,9 @@ function renderProfile() {
 // магазин оформления
 const shop = {
   bg: [
-    { id: "sea", icon: "❄️", name: "Зима", price: 0, value: "url(img/bg-winter.webp) center / cover no-repeat #0b2750" },
-    { id: "sunset", icon: "🌅", name: "Закат", price: 100, value: "linear-gradient(#c2556b, #2a1745)" },
-    { id: "abyss", icon: "🌌", name: "Бездна", price: 250, value: "linear-gradient(#1b1a4a, #02020c)" },
+    { id: "sea", icon: "⚫", name: "Оникс", price: 0, value: "#040405" },
+    { id: "sunset", icon: "🌅", name: "Графит", price: 100, value: "linear-gradient(#1c1d22, #050506)" },
+    { id: "abyss", icon: "🌌", name: "Бездна", price: 250, value: "linear-gradient(#0a1530, #020206)" },
   ],
   frame: [
     { id: "blue", icon: "🔵", name: "Волна", price: 0, value: "#5ad1ff" },
@@ -496,6 +496,7 @@ function render() {
     const card = document.createElement("button");
     card.className = "banner";
     card.style.backgroundImage = `url(${chest.art})`;
+    card.dataset.art = chest.art.match(/chest-(\w+)/)[1];
     card.innerHTML = `<span><small>${chest.hook}</small><b>${chest.title}</b><em>⭐ ${chest.price}</em></span>`;
     card.onclick = () => showChest(chest);
     return card;
@@ -1217,6 +1218,7 @@ function showGame(box) {
   button.className = "banner game";
   if (game.box === minesBox) button.classList.add("tall");
   button.style.backgroundImage = `url(${game.art})`;
+  button.dataset.art = game.art.match(/game-(\w+)/)[1];
   button.innerHTML = `<span><small>${game.hook}</small><b>${game.title}</b><em>${game.reward}</em></span>`;
   button.onclick = () => {
     if (game.box === pairsBox) deal();
@@ -1227,11 +1229,16 @@ function showGame(box) {
 
 const roadButton = document.createElement("button");
 roadButton.className = "banner game upBanner";
+roadButton.dataset.art = "road";
 roadButton.innerHTML = `<span class="upArrow">${HERO_EMOJI}</span><span><small>🌊 Шаг за шагом</small><b>ЧЕРЕЗ ТЕЧЕНИЕ</b><em>до ×16</em></span>`;
 roadButton.onclick = () => showGame(roadBox);
 menu.append(roadButton);
 
 backToGames.onclick = () => showGame(null);
+menu.classList.add("gameMenu");
+minesBox.querySelector(".mines-head")?.setAttribute("data-art", "mines");
+gamesTab.querySelector(".fish-head")?.setAttribute("data-art", "fishing");
+fishingBox.querySelector(".fish-head")?.setAttribute("data-art", "fishing");
 gamesTab.append(menu, backToGames, fishingBox, pairsBox, minesBox, roadBox);
 showGame(null);
 document.querySelector('nav [data-tab="games"]').addEventListener("click", () => showGame(null));
@@ -1308,8 +1315,27 @@ const giftCard = (item, attr, extraText, active) => {
   return `<button class="drop ${item.type}${active ? " picked" : ""}" ${attr}>
     <small>${extraText}</small><span class="icon">${emoji}</span><b>${name}</b><i>⭐ ${item.value}</i></button>`;
 };
+// свои анимированные значки вместо эмодзи
+const SLOT_ART = {
+  gift: `<svg class="fx fx-gift" viewBox="0 0 100 100" aria-hidden="true">
+    <circle class="spin" cx="50" cy="50" r="44" stroke-dasharray="3 9"/>
+    <circle class="spin back-spin" cx="50" cy="50" r="36" stroke-dasharray="60 170"/>
+    <g class="bob">
+      <path d="M33 50h34v20a4 4 0 0 1-4 4H37a4 4 0 0 1-4-4zM50 50v24"/>
+      <g class="lid"><path d="M29 40h42v10H29zM50 40v10M50 40c-4-11-17-9-12-3 2 3 7 3 12 3s10 0 12-3c5-6-8-8-12 3"/></g>
+    </g>
+    <g class="sparks"><path d="M22 24v8M18 28h8"/><path d="M78 66v8M74 70h8"/><path d="M79 22v6M76 25h6"/></g>
+  </svg>`,
+  target: `<svg class="fx fx-target" viewBox="0 0 100 100" aria-hidden="true">
+    <circle class="spin" cx="50" cy="50" r="44" stroke-dasharray="40 29"/>
+    <circle class="ping" cx="50" cy="50" r="30"/><circle class="ping late" cx="50" cy="50" r="30"/>
+    <path d="M50 2v14M50 84v14M2 50h14M84 50h14"/>
+    <g class="rise"><path d="M36 50l14-13 14 13"/><path d="M36 64l14-13 14 13"/></g>
+  </svg>`,
+};
+
 const slot = (item, empty) => {
-  if (!item) return `<div class="slot empty"><span class="arrows">${empty[0]}</span><p>${empty[1]}</p></div>`;
+  if (!item) return `<div class="slot empty">${SLOT_ART[empty[0]]}<p>${empty[1]}</p></div>`;
   const [emoji, name] = item.name.split(" ");
   return `<div class="slot ${item.type}"><span class="icon">${emoji}</span><b>${name}</b><i>⭐ ${item.value}</i></div>`;
 };
@@ -1323,6 +1349,19 @@ function openUpgrade(item) {
   drawUpgrade();
 }
 
+let shownChance = 0;
+function countUp(element, to) {
+  const from = shownChance;
+  const started = performance.now();
+  shownChance = to;
+  const frame = (now) => {
+    const t = Math.min((now - started) / 600, 1);
+    element.textContent = (from + (to - from) * (1 - (1 - t) ** 3)).toFixed(1) + "%";
+    if (t < 1 && element.isConnected) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
 function drawUpgrade() {
   if (source && !owned[source.name]) source = target = null;
   const chance = source && target ? chanceOf(source, target) : 0;
@@ -1331,13 +1370,17 @@ function drawUpgrade() {
     <div class="chestHead">
       <button id="upBack">‹ Назад</button>
     </div>
-    <h2 class="upTitle">🔱 Апгрейд</h2>
-    <div class="slots">
-      ${slot(source, ["⏬", "Выбери подарок"])}
-      ${slot(target, ["⏫", "Выбери цель"])}
+    <h2 class="upTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l7-7 7 7M5 19l7-7 7 7"/></svg>Апгрейд</h2>
+    <div class="slots ${source && target ? "ready" : ""}">
+      <div class="flow" aria-hidden="true"><i></i><i></i><i></i></div>
+      ${slot(source, ["gift", "Выбери подарок"])}
+      ${slot(target, ["target", "Выбери цель"])}
     </div>
     <div class="machine upMachine">
       <div class="dial" style="--p:${chance * 100}%">
+        <svg class="orbit ticks" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" pathLength="360" stroke-dasharray="1 5"/></svg>
+        <svg class="orbit arcs" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" pathLength="360" stroke-dasharray="50 130"/></svg>
+        <span class="wave"></span><span class="wave late"></span>
         <div class="dialCore"><b>${(chance * 100).toFixed(1)}%</b><span>шанс</span></div>
         <div id="needle"><i></i></div>
       </div>
@@ -1361,6 +1404,7 @@ function drawUpgrade() {
       : `<p class="upEmpty">${source ? "Это уже самый дорогой подарок" : "Сначала выбери свой подарок"}</p>`}
     </div>`;
 
+  countUp(upPage.querySelector(".dialCore b"), chance * 100);
   const q = (selector) => upPage.querySelector(selector);
   const all = (selector) => upPage.querySelectorAll(selector);
   q("#upBack").onclick = () => (upPage.hidden = true);
@@ -1418,6 +1462,8 @@ function runUpgrade() {
   upPage.querySelector("#upResult").textContent = "Крутим...";
   upPage.scrollTop = 0;
   const needle = upPage.querySelector("#needle");
+  upPage.classList.add("charging");
+  upPage.style.setProperty("--spin-time", seconds + "s");
   needle.getBoundingClientRect();
   needle.style.transition = `transform ${seconds}s cubic-bezier(.1, .8, .2, 1)`;
   needle.style.transform = `rotate(${5 * 360 + roll * 360}deg)`;
@@ -1430,8 +1476,11 @@ function runUpgrade() {
     spinSound.pause();
     tg?.HapticFeedback?.notificationOccurred(win ? "success" : "error");
     upPage.querySelector("#upResult").textContent = win ? `Успех! Теперь у тебя ${to.name}` : `Не повезло, ${from.name} утонул`;
+    upPage.classList.remove("charging");
+    upPage.classList.add(win ? "won" : "lost");
     // даём посмотреть, где остановилась стрелка
     setTimeout(() => {
+      upPage.classList.remove("won", "lost");
       upgrading = false;
       $("me").disabled = false;
       upMessage = upPage.querySelector("#upResult").textContent;
@@ -1445,6 +1494,7 @@ function runUpgrade() {
 // плашка апгрейда в меню игр
 const upEntry = document.createElement("button");
 upEntry.className = "banner game upBanner";
+upEntry.dataset.art = "upgrade";
 upEntry.innerHTML = `<span class="upArrow">🔱</span><span><small>⚡ Рискни подарком</small><b>АПГРЕЙД</b><em>Подарки ⬆</em></span>`;
 upEntry.onclick = () => openUpgrade();
 menu.append(upEntry);
