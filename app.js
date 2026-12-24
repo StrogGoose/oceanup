@@ -32,28 +32,27 @@ const items = [
 ];
 
 // звёзды из сундука: сколько может выпасть
-const STARS_MIN = 10;
-const STARS_MAX = 30;
-// какая доля открытий даёт звёзды вместо подарка (0.12 = 12%)
+const STARS_RANGE = { "Новогодний": [3, 10], "Риф": [2, 6], "Глубина": [5, 15], "Затонувший корабль": [10, 30] };
 const STARS_CHANCE = { "Новогодний": 0.12, "Риф": 0.06, "Глубина": 0.12, "Затонувший корабль": 0.12 };
 
 // собираем содержимое сундука по эмодзи
 const pool = (...icons) => items.filter((i) => icons.includes(i.name.split(" ")[0]));
 
 const chests = [
-  { icon: "🎄", name: "Новогодний", art: "img/chest-gift.webp", title: "ПОД ЁЛКОЙ", hook: "🔥 Новогодний хит", price: 40, pool: pool("🍬", "🧸", "🎅", "🏮", "💍") },
+  { icon: "🎄", name: "Новогодний", art: "img/chest-gift.webp", title: "ПОД ЁЛКОЙ", hook: "🔥 Новогодний хит", price: 16, pool: pool("🍬", "🧸", "🎅", "🏮", "💍") },
   { icon: "🪸", name: "Риф", art: "img/chest-pearl.webp", title: "МИЛЫЙ СЮРПРИЗ", hook: "⚡ Лёгкий старт", price: 10, pool: pool("💝", "🧸", "🎁", "🌹", "🎂", "💐") },
-  { icon: "🌑", name: "Глубина", art: "img/chest-dolphin.webp", title: "БЕЗДНА ЗОВЁТ", hook: "🚀 А вдруг котик?", price: 30, pool: pool("🌹", "🚀", "🏮", "🎒", "🐸", "🐈‍⬛") },
-  { icon: "⚓", name: "Затонувший корабль", art: "img/chest-anchor.webp", title: "ОХОТА ЗА КОРОНОЙ", hook: "👑 Легенды внутри", price: 60, pool: pool("🚀", "🎒", "🐸", "🏆", "💍", "👑") },
+  { icon: "🌑", name: "Глубина", art: "img/chest-dolphin.webp", title: "БЕЗДНА ЗОВЁТ", hook: "🚀 А вдруг котик?", price: 35, pool: pool("🌹", "🚀", "🏮", "🎒", "🐸", "🐈‍⬛") },
+  { icon: "⚓", name: "Затонувший корабль", art: "img/chest-anchor.webp", title: "ОХОТА ЗА КОРОНОЙ", hook: "👑 Легенды внутри", price: 80, pool: pool("🚀", "🎒", "🐸", "🏆", "💍", "👑") },
 ];
 chests.forEach((chest) => {
   const chance = STARS_CHANCE[chest.name] || 0;
   const gifts = chest.pool.reduce((sum, i) => sum + i.weight, 0);
-  chest.pool.push({ name: "⭐ Звёзды", type: "stars", weight: (gifts * chance) / (1 - chance) });
+  const [min, max] = STARS_RANGE[chest.name];
+  chest.pool.push({ name: "⭐ Звёзды", type: "stars", weight: (gifts * chance) / (1 - chance), min, max });
 });
 // ==============================================================
 
-let coins = load("coins", 50);
+let coins = load("coins", 25);
 const owned = load("oceanup", {});
 let day = load("day", {});
 if (day.date !== today) day = { date: today, opened: 0, played: false, done: [] };
@@ -203,7 +202,7 @@ function showChest(chest) {
         const [emoji, name] = i.name.split(" ");
         return `<div class="drop ${i.type}"><small>${((i.weight / total) * 100).toFixed(1)}%</small>
           <span class="icon">${emoji}</span><b>${name}</b>
-          <em>${rarity[i.type]}</em><i>⭐ ${i.type === "stars" ? `${STARS_MIN}–${STARS_MAX}` : i.value}</i></div>`;
+          <em>${rarity[i.type]}</em><i>⭐ ${i.type === "stars" ? `${i.min}–${i.max}` : i.value}</i></div>`;
       })
       .join("")}</div>`;
   page.hidden = false;
@@ -256,7 +255,7 @@ function spin(chest) {
   const wins = Array.from({ length: count }, () => {
     const win = pick(chest.pool);
     if (win.type !== "stars") return win;
-    return { ...win, value: STARS_MIN + Math.floor(Math.random() * (STARS_MAX - STARS_MIN + 1)) };
+    return { ...win, value: win.min + Math.floor(Math.random() * (win.max - win.min + 1)) };
   });
   const gifts = wins.filter((w) => w.type !== "stars");
   const stars = wins.reduce((sum, w) => sum + (w.type === "stars" ? w.value : 0), 0);
@@ -389,11 +388,11 @@ const awards = load("awards", []);
 function renderAwards() {
   save("awards", awards);
   const list = [
-    { id: "first", text: "Первый сундук", now: xp, goal: 1, reward: 10 },
-    { id: "open25", text: "Открой 25 сундуков", now: xp, goal: 25, reward: 60 },
-    { id: "open100", text: "Открой 100 сундуков", now: xp, goal: 100, reward: 250 },
-    { id: "half", text: "Найди 4 приза", now: found.length, goal: 4, reward: 40 },
-    { id: "all", text: "Найди все подарки", now: found.length, goal: items.length, reward: 500 },
+    { id: "first", text: "Первый сундук", now: xp, goal: 1, reward: 3 },
+    { id: "open25", text: "Открой 25 сундуков", now: xp, goal: 25, reward: 10 },
+    { id: "open100", text: "Открой 100 сундуков", now: xp, goal: 100, reward: 40 },
+    { id: "half", text: "Найди 4 приза", now: found.length, goal: 4, reward: 8 },
+    { id: "all", text: "Найди все подарки", now: found.length, goal: items.length, reward: 80 },
   ];
 
   $("achievements").replaceChildren(...list.map((a) => {
@@ -432,9 +431,9 @@ function render() {
   }));
 
   const tasks = [
-    { id: "open", text: "Открой 3 сундука", ok: day.opened >= 3, reward: 20 },
-    { id: "play", text: "Сыграй в «Поймай рыбку»", ok: day.played, reward: 10 },
-    { id: "rare", text: "Найди 5 разных призов", ok: found.length >= 5, reward: 30 },
+    { id: "open", text: "Открой 3 сундука", ok: day.opened >= 3, reward: 2 },
+    { id: "play", text: "Сыграй в «Поймай рыбку»", ok: day.played, reward: 1 },
+    { id: "rare", text: "Найди 5 разных призов", ok: found.length >= 5, reward: 2 },
   ];
   $("taskList").replaceChildren(...tasks.map((task) => {
     const row = document.createElement("div");
@@ -448,7 +447,7 @@ function render() {
     return row;
   }));
 
-  const rewards = [20, 25, 30, 35, 40, 50, 100];
+  const rewards = [1, 1, 2, 2, 3, 3, 8];
   if (calendar.count >= 7 && calendar.date !== today) calendar.count = 0;
   $("calendar").replaceChildren(...rewards.map((reward, i) => {
     const card = document.createElement("button");
@@ -462,32 +461,117 @@ function render() {
   }));
 }
 
-// мини-игра
-const fish = $("fish");
-function moveFish() {
-  fish.style.left = Math.random() * 80 + "%";
-  fish.style.top = Math.random() * 80 + "%";
+// мини-игра «Поймай рыбку»: одна попытка в 24 часа
+const FISH_TIME = 15; // секунд на раунд
+const FISH_COOLDOWN = 24 * 60 * 60 * 1000;
+// goal: сколько поймать для полной награды; speed: % ширины в секунду; traps: рыбы-ежи
+const LEVELS = [
+  { name: "Лёгкая", icon: "🐠", goal: 10, reward: 2, fish: 3, speed: 18, size: 52, traps: 0 },
+  { name: "Средняя", icon: "🐟", goal: 15, reward: 4, fish: 4, speed: 30, size: 42, traps: 1 },
+  { name: "Сложная", icon: "🦈", goal: 20, reward: 7, fish: 5, speed: 46, size: 34, traps: 2 },
+];
+const fishing = load("fishing", { next: 0, last: "" });
+let level = 0;
+let playing = false;
+const sea = $("sea");
+
+const wait = () => Math.min(Math.max(fishing.next - Date.now(), 0), FISH_COOLDOWN);
+const clock = (ms) => [ms / 3600000, (ms / 60000) % 60, (ms / 1000) % 60]
+  .map((n) => String(Math.floor(n)).padStart(2, "0")).join(":");
+
+function updateFishing() {
+  if (playing) return;
+  const left = wait();
+  document.querySelectorAll("#levels button").forEach((button, i) => button.classList.toggle("active", i === level));
+  $("start").disabled = left > 0;
+  $("start").textContent = left > 0 ? `Следующая рыбалка через ${clock(left)}` : "Забросить удочку";
+  const chosen = LEVELS[level];
+  $("fishInfo").textContent = `Поймай ${chosen.goal} за ${FISH_TIME} секунд: +${chosen.reward} ⭐` +
+    (chosen.traps ? ". Рыба-ёж 🐡 отнимает 2" : "");
+  $("fishLast").textContent = fishing.last;
 }
 
-$("start").onclick = () => {
-  let left = 15;
+$("levels").replaceChildren(...LEVELS.map((l, i) => {
+  const button = document.createElement("button");
+  button.innerHTML = `<span>${l.icon}</span><b>${l.name}</b><i>до ${l.reward} ⭐</i>`;
+  button.onclick = () => { if (!playing) { level = i; updateFishing(); } };
+  return button;
+}));
+
+function runFishing() {
+  if (playing || wait() > 0) return;
+  playing = true;
+  const l = LEVELS[level];
+  let caught = 0;
+  // попытка тратится сразу, чтобы перезапуском игры нельзя было переиграть
+  fishing.next = Date.now() + FISH_COOLDOWN;
+  fishing.last = "";
+  save("fishing", fishing);
   $("start").disabled = true;
-  fish.hidden = false;
-  moveFish();
-  $("timer").textContent = `Осталось: ${left} с`;
-  const timer = setInterval(() => {
-    $("timer").textContent = `Осталось: ${--left} с`;
-    if (left % 2 === 0) moveFish();
-    if (left === 0) {
-      clearInterval(timer);
-      fish.hidden = true;
-      $("start").disabled = false;
-      day.played = true;
-      render();
-    }
-  }, 1000);
-};
-fish.onclick = () => { add(1); moveFish(); };
+  $("start").textContent = "Клюёт!";
+  $("fishLast").textContent = "";
+  document.querySelectorAll("#levels button").forEach((button) => (button.disabled = true));
+
+  // рыба заплывает с левого или правого края
+  const place = (f, anywhere) => {
+    f.dir = Math.random() < 0.5 ? 1 : -1;
+    f.x = anywhere ? Math.random() * 80 : f.dir > 0 ? -12 : 100;
+    f.y = 6 + Math.random() * 78;
+    f.speed = l.speed * (0.8 + Math.random() * 0.4);
+    f.el.classList.toggle("back", f.dir > 0);
+  };
+  const school = Array.from({ length: l.fish + l.traps }, (_, i) => {
+    const trap = i >= l.fish;
+    const el = document.createElement("button");
+    el.className = "swim";
+    el.style.fontSize = l.size + "px";
+    el.innerHTML = `<span>${trap ? "🐡" : ["🐠", "🐟"][i % 2]}</span>`;
+    const f = { el, trap };
+    el.onpointerdown = () => {
+      caught = Math.max(caught + (trap ? -2 : 1), 0);
+      $("fishCount").textContent = `${caught} / ${l.goal}`;
+      tg?.HapticFeedback?.impactOccurred(trap ? "heavy" : "light");
+      place(f);
+    };
+    place(f, true);
+    return f;
+  });
+  sea.replaceChildren(...school.map((f) => f.el));
+  sea.parentElement.scrollIntoView({ behavior: "smooth", block: "center" });
+  $("fishCount").textContent = `0 / ${l.goal}`;
+
+  const started = performance.now();
+  let before = started;
+  const frame = (now) => {
+    const step = Math.min((now - before) / 1000, 0.05);
+    before = now;
+    const left = Math.max(FISH_TIME - (now - started) / 1000, 0);
+    $("timer").textContent = `${Math.ceil(left)} с`;
+    $("timeBar").style.width = (left / FISH_TIME) * 100 + "%";
+    school.forEach((f) => {
+      f.x += f.dir * f.speed * step;
+      if (f.x < -14 || f.x > 102) place(f);
+      f.el.style.left = f.x + "%";
+      f.el.style.top = f.y + "%";
+    });
+    if (left > 0) return requestAnimationFrame(frame);
+
+    const reward = Math.floor(l.reward * Math.min(caught / l.goal, 1));
+    playing = false;
+    sea.replaceChildren();
+    document.querySelectorAll("#levels button").forEach((button) => (button.disabled = false));
+    fishing.last = `Улов: ${caught} из ${l.goal}. Награда: ${reward} ⭐`;
+    save("fishing", fishing);
+    day.played = true;
+    money.won += reward;
+    add(reward);
+    updateFishing();
+  };
+  requestAnimationFrame(frame);
+}
+$("start").onclick = runFishing;
+setInterval(updateFishing, 1000);
+updateFishing();
 
 $("close").onclick = () => ($("modal").hidden = true);
 
@@ -506,7 +590,7 @@ render();
 const pairTitle = document.createElement("div");
 pairTitle.className = "pairs-head";
 pairTitle.innerHTML = `<h2>Найди пару</h2>
-  <p>Открой все пары и получи +10 ⭐</p>
+  <p>Одна игра в 24 часа: до 9 ходов +2 ⭐, 10–13 ходов +1 ⭐, дальше 0.<br>Попытка тратится с первого хода.</p>
   <div class="pairs-info">
     <span>Ходы<b id="moves">0</b></span>
     <span>Пары<b id="pairCount">0 / 6</b></span>
@@ -521,7 +605,24 @@ pairStart.className = "btn";
 pairStart.textContent = "Новая партия";
 $("games").append(pairTitle, board, pairMessage, pairStart);
 
+// чем больше ходов, тем меньше награда
+const pairReward = (moves) => (moves <= 9 ? 2 : moves <= 13 ? 1 : 0);
+
+// кд 24 часа: тратится с первого хода
+const pairs = load("pairs", { next: 0 });
+let pairsBusy = false; // партия начата и ещё не закончена
+const pairsWait = () => Math.min(Math.max(pairs.next - Date.now(), 0), FISH_COOLDOWN);
+
+function updatePairs() {
+  const left = pairsWait();
+  pairStart.disabled = left > 0;
+  pairStart.textContent = left > 0 ? `Следующая игра через ${clock(left)}` : "Новая партия";
+}
+setInterval(updatePairs, 1000);
+
 function deal() {
+  if (pairsBusy) return; // вышел в меню и вернулся: партия на месте
+  let started = false;
   const icons = ["🐠", "🦀", "🐙", "🐢", "🐬", "🐋"];
   const deck = [...icons, ...icons];
   for (let i = deck.length - 1; i > 0; i--) {
@@ -535,7 +636,8 @@ function deal() {
     $("pairCount").textContent = `${found} / ${icons.length}`;
     $("pairBar").style.width = (found / icons.length) * 100 + "%";
   };
-  pairMessage.textContent = "Нажми на карточку";
+  pairMessage.textContent = pairsWait() ? "Отдыхаем, приходи позже" : "Нажми на карточку";
+  updatePairs();
   show();
 
   board.replaceChildren(...deck.map((icon, index) => {
@@ -544,8 +646,15 @@ function deal() {
     card.style.animationDelay = index * 40 + "ms";
     card.innerHTML = `<span class="inner"><span class="side back"></span><span class="side front">${icon}</span></span>`;
     card.onclick = () => {
-      if (busy || card.classList.contains("open")) return;
+      if (busy || card.classList.contains("open") || (!started && pairsWait())) return;
       card.classList.add("open");
+      if (!started) {
+        started = true;
+        pairsBusy = true;
+        pairs.next = Date.now() + FISH_COOLDOWN;
+        save("pairs", pairs);
+        updatePairs();
+      }
       if (!first) { first = { card, icon }; return; }
 
       moves++;
@@ -556,9 +665,13 @@ function deal() {
         card.classList.add("matched");
         previous.card.classList.add("matched");
         if (found === icons.length) {
-          pairMessage.textContent = `Победа за ${moves} ходов! +10 ⭐`;
+          pairsBusy = false;
+          const reward = pairReward(moves);
+          pairMessage.textContent = `Победа за ${moves} ходов! ` +
+            (reward ? `+${reward} ⭐` : "Слишком много ходов, без награды");
+          money.won += reward;
           day.played = true;
-          add(10);
+          add(reward);
         } else {
           pairMessage.textContent = "Есть пара!";
         }
@@ -607,7 +720,7 @@ let round = null;
 
 // множитель растёт с каждой открытой клеткой и тем быстрее, чем больше мин
 function multiplier(bombs, opened) {
-  let value = 0.97;
+  let value = 0.95;
   for (let i = 0; i < opened; i++) value *= (CELLS - i) / (CELLS - bombs - i);
   return opened ? value : 1;
 }
@@ -737,8 +850,8 @@ function showGame(box) {
 }
 
 [
-  { box: fishingBox, art: "img/game-fishing.webp", hook: "🎣 15 секунд азарта", title: "БОЛЬШОЙ УЛОВ", reward: "+1 ⭐ за рыбку" },
-  { box: pairsBox, art: "img/game-pairs.webp", hook: "🧠 Проверь память", title: "НАЙДИ ПАРУ", reward: "+10 ⭐" },
+  { box: fishingBox, art: "img/game-fishing.webp", hook: "🎣 Раз в сутки", title: "БОЛЬШОЙ УЛОВ", reward: "до 7 ⭐" },
+  { box: pairsBox, art: "img/game-pairs.webp", hook: "🧠 Проверь память", title: "НАЙДИ ПАРУ", reward: "до 2 ⭐ раз в сутки" },
   { box: minesBox, art: "img/game-mines.webp", hook: "💣 Рискни", title: "МОРСКИЕ МИНЫ", reward: "Ставка ⭐" },
 ].forEach((game) => {
   const button = document.createElement("button");
@@ -810,7 +923,7 @@ function showWin(chest, gifts, stars) {
 }
 
 // ===== АПГРЕЙД ПОДАРКОВ =====
-const UP_EDGE = 0.92; // шанс = 92% от (цена твоего подарка / цена цели)
+const UP_EDGE = 0.9; // шанс = 90% от (цена твоего подарка / цена цели)
 const UP_MAX = 0.75; // но не больше 75%
 const upPage = document.createElement("div");
 upPage.id = "upgrade";
@@ -1001,13 +1114,46 @@ if (isLocal || ADMIN_IDS.includes(user?.id)) {
   panel.innerHTML = `<b>🛠 Админ-панель</b>
     <input type="number" inputmode="numeric" value="1000">
     <button class="btn" data-act="add">Выдать ⭐</button>
-    <button class="btn" data-act="set">Поставить баланс</button>`;
+    <button class="btn" data-act="set">Поставить баланс</button>
+    <button class="btn" data-act="reset">Сбросить все кд</button>`;
   const input = panel.querySelector("input");
   panel.querySelectorAll("button").forEach((button) => {
     button.onclick = () => {
+      // рыбалка, найди пару, дневные задания и календарь снова доступны
+      if (button.dataset.act === "reset") {
+        fishing.next = 0;
+        fishing.last = "";
+        save("fishing", fishing);
+        pairs.next = 0;
+        pairsBusy = false;
+        save("pairs", pairs);
+        day.done = [];
+        calendar.date = "";
+        render();
+        updateFishing();
+        return deal();
+      }
       const value = Math.floor(Number(input.value) || 0);
       add(button.dataset.act === "set" ? Math.max(value, 0) - coins : Math.max(value, -coins));
     };
   });
   $("stats").after(panel);
 }
+
+// ===== ТЕЛЕФОН: без приближения и с убирающейся клавиатурой =====
+// iPhone не всегда слушается viewport, поэтому жест двумя пальцами гасим сами
+["gesturestart", "gesturechange"].forEach((type) =>
+  document.addEventListener(type, (event) => event.preventDefault(), { passive: false }));
+document.addEventListener("touchmove", (event) => {
+  if (event.touches.length > 1) event.preventDefault();
+}, { passive: false });
+
+// тап мимо поля или «Готово» убирают клавиатуру
+const typing = () => (document.activeElement?.tagName === "INPUT" ? document.activeElement : null);
+document.addEventListener("pointerup", (event) => {
+  if (event.target.tagName !== "INPUT") typing()?.blur();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") typing()?.blur();
+});
+document.querySelectorAll('input[type="number"]').forEach((input) => (input.enterKeyHint = "done"));

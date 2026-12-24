@@ -1,6 +1,6 @@
 // Сохранение прогресса в Telegram CloudStorage
 (() => {
-  const keys = ["coins", "oceanup", "day", "calendar", "xp", "skins", "awards", "seen", "found", "money"];
+  const keys = ["coins", "oceanup", "day", "calendar", "xp", "skins", "awards", "seen", "found", "money", "fishing", "pairs"];
   const app = window.Telegram?.WebApp;
   let started = false;
 
@@ -13,7 +13,7 @@
     if (started) return;
     started = true;
     const script = document.createElement("script");
-    script.src = "app.js?v=45";
+    script.src = "app.js?v=49";
     document.body.append(script);
   }
 

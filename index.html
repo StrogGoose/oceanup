@@ -2,9 +2,9 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>OceanUP</title>
-  <link rel="stylesheet" href="style.css?v=45">
+  <link rel="stylesheet" href="style.css?v=49">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -24,11 +24,16 @@
     </section>
 
     <section id="games">
-      <h2>Поймай рыбку</h2>
-      <p>15 секунд. Каждая пойманная рыбка даёт 1 звезду.</p>
-      <button id="start" class="btn">Начать</button>
-      <p id="timer"></p>
-      <div id="sea"><button id="fish" hidden>🐠</button></div>
+      <div class="fish-head"><span><b>БОЛЬШОЙ УЛОВ</b><small>Раз в 24 часа</small></span></div>
+      <div id="levels"></div>
+      <p id="fishInfo"></p>
+      <button id="start" class="btn">Забросить удочку</button>
+      <p id="fishLast"></p>
+      <div class="pond">
+        <div class="pond-bar"><span>⏱ <b id="timer">15 с</b></span><span>🎣 <b id="fishCount">0</b></span></div>
+        <div class="progress"><i id="timeBar"></i></div>
+        <div id="sea"></div>
+      </div>
     </section>
 
     <section id="tasks">
@@ -74,6 +79,6 @@
     <button data-tab="bonus"><svg viewBox="0 0 24 24"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 7 7 6 7 4.5S10 3 12 7c2-4 5-4 5-2.500S15 7 12 7"/></svg>Бонусы</button>
   </nav>
 
-  <script src="cloud.js?v=45"></script>
+  <script src="cloud.js?v=49"></script>
 </body>
 </html>
