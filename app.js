@@ -8,47 +8,76 @@ const save = (key, value) => localStorage.setItem(key, JSON.stringify(value));
 const today = new Date().toDateString();
 
 // ================= НАСТРОЙКА ПРИЗОВ И ШАНСОВ =================
-// weight это вес: чем больше число, тем чаще выпадает приз.
-// Проценты в сундуках пересчитываются и показываются игроку сами.
-// type: "" обычный, "rare" редкий, "epic" эпический, "legend" легендарный.
-// value: за сколько ⭐ подарок продаётся и сколько он "стоит" в апгрейде.
+// value: цена подарка в ⭐. Обычные подарки стоят как в Telegram, коллекционные
+// посчитаны по минимальной цене перепродажи на 24.12.2026 (1 TON ≈ 48 ⭐).
+// Это игровые предметы, настоящие подарки Telegram они не выдают.
 const items = [
-  { name: "💝 Сердце", type: "", weight: 30, value: 3 },
-  { name: "🧸 Мишка", type: "", weight: 25, value: 4 },
-  { name: "🎁 Подарок", type: "", weight: 20, value: 6 },
-  { name: "🌹 Роза", type: "", weight: 18, value: 8 },
-  { name: "🍬 Леденец", type: "", weight: 18, value: 3 },
-  { name: "🎂 Торт", type: "rare", weight: 12, value: 14 },
-  { name: "💐 Букет", type: "rare", weight: 10, value: 16 },
-  { name: "🎅 Колпак", type: "rare", weight: 10, value: 18 },
-  { name: "🚀 Ракета", type: "rare", weight: 8, value: 22 },
-  { name: "🏮 Фонарь", type: "rare", weight: 8, value: 20 },
-  { name: "🎒 Рюкзак", type: "epic", weight: 5, value: 45 },
-  { name: "🐸 Лягушка", type: "epic", weight: 4, value: 55 },
-  { name: "🐈‍⬛ Котик", type: "epic", weight: 4, value: 60 },
-  { name: "🏆 Кубок", type: "epic", weight: 3, value: 80 },
-  { name: "💍 Кольцо", type: "legend", weight: 1, value: 200 },
-  { name: "👑 Корона", type: "legend", weight: 0.5, value: 400 },
+  { name: "💝 Сердце", type: "", value: 15 },
+  { name: "🧸 Мишка", type: "", value: 15 },
+  { name: "🎁 Подарок", type: "", value: 25 },
+  { name: "🌹 Роза", type: "", value: 25 },
+  { name: "🎂 Торт", type: "rare", value: 50 },
+  { name: "💐 Букет", type: "rare", value: 50 },
+  { name: "🚀 Ракета", type: "rare", value: 50 },
+  { name: "🍾 Шампанское", type: "rare", value: 50 },
+  { name: "🏆 Кубок", type: "rare", value: 100 },
+  { name: "💍 Кольцо", type: "rare", value: 100 },
+  { name: "💎 Самоцвет", type: "rare", value: 100 },
+  { name: "🍬 Леденец", type: "epic", value: 340 },
+  { name: "🍀 Заколка-клевер", type: "epic", value: 340 },
+  { name: "🏮 Фонарь", type: "epic", value: 360 },
+  { name: "🎒 Рюкзак", type: "epic", value: 380 },
+  { name: "📅 Календарь", type: "epic", value: 380 },
+  { name: "🧙 Шляпа ведьмы", type: "epic", value: 440 },
+  { name: "🎅 Колпак", type: "epic", value: 480 },
+  { name: "🔔 Бубенцы", type: "epic", value: 540 },
+  { name: "🧿 Дурной глаз", type: "epic", value: 700 },
+  { name: "🎩 Цилиндр", type: "epic", value: 720 },
+  { name: "🌸 Сакура", type: "epic", value: 770 },
+  { name: "🔮 Хрустальный шар", type: "epic", value: 860 },
+  { name: "🧪 Зелье любви", type: "epic", value: 1100 },
+  { name: "💘 Амур", type: "epic", value: 1700 },
+  { name: "🥀 Вечная роза", type: "epic", value: 2100 },
+  { name: "💀 Электрочереп", type: "epic", value: 2200 },
+  { name: "💠 Перстень", type: "epic", value: 2500 },
+  { name: "🧞 Лампа джинна", type: "epic", value: 2700 },
+  { name: "⌚ Швейцарские часы", type: "epic", value: 3800 },
+  { name: "💋 Лягушка", type: "epic", value: 3900 },
+  { name: "👜 Мешок добычи", type: "legend", value: 9400 },
+  { name: "🐈‍⬛ Котик", type: "legend", value: 16400 },
+  { name: "🍑 Персик", type: "legend", value: 16600 },
+  { name: "🧢 Кепка Дурова", type: "legend", value: 26600 },
+  { name: "🐕 Пёс сопротивления", type: "legend", value: 33000 },
+  { name: "💖 Кулон-сердце", type: "legend", value: 79700 },
+  { name: "🐸 Плюшевый Пепе", type: "legend", value: 440600 },
 ];
+const SELL_PART = 0.85; // за продажу дают 85% цены, как при обмене подарка в Telegram
+const sellValue = (item) => Math.floor(item.value * SELL_PART);
 
-// звёзды из сундука: сколько может выпасть
-const STARS_RANGE = { "Новогодний": [3, 10], "Риф": [2, 6], "Глубина": [5, 15], "Затонувший корабль": [10, 30] };
-const STARS_CHANCE = { "Новогодний": 0.12, "Риф": 0.06, "Глубина": 0.12, "Затонувший корабль": 0.12 };
+// шансы считаются сами: сундук в среднем возвращает PAYBACK от своей цены,
+// из этого STARS_PART приходится на звёзды, остальное делится между подарками
+const PAYBACK = 0.66;
+const STARS_PART = 0.3;
 
 // собираем содержимое сундука по эмодзи
 const pool = (...icons) => items.filter((i) => icons.includes(i.name.split(" ")[0]));
 
 const chests = [
-  { icon: "🎄", name: "Новогодний", art: "img/chest-gift.webp", title: "ПОД ЁЛКОЙ", hook: "🔥 Новогодний хит", price: 16, pool: pool("🍬", "🧸", "🎅", "🏮", "💍") },
-  { icon: "🪸", name: "Риф", art: "img/chest-pearl.webp", title: "МИЛЫЙ СЮРПРИЗ", hook: "⚡ Лёгкий старт", price: 10, pool: pool("💝", "🧸", "🎁", "🌹", "🎂", "💐") },
-  { icon: "🌑", name: "Глубина", art: "img/chest-dolphin.webp", title: "БЕЗДНА ЗОВЁТ", hook: "🚀 А вдруг котик?", price: 35, pool: pool("🌹", "🚀", "🏮", "🎒", "🐸", "🐈‍⬛") },
-  { icon: "⚓", name: "Затонувший корабль", art: "img/chest-anchor.webp", title: "ОХОТА ЗА КОРОНОЙ", hook: "👑 Легенды внутри", price: 80, pool: pool("🚀", "🎒", "🐸", "🏆", "💍", "👑") },
+  { icon: "🪸", name: "Риф", art: "img/chest-pearl.webp", title: "МИЛЫЙ СЮРПРИЗ", hook: "⚡ Лёгкий старт", price: 10, pool: pool("💝", "🧸", "🎁", "🌹") },
+  { icon: "🎄", name: "Новогодний", art: "img/chest-gift.webp", title: "ПОД ЁЛКОЙ", hook: "🔥 Новогодний хит", price: 30, pool: pool("🧸", "🎂", "💐", "🚀", "🍾", "🏆") },
+  { icon: "🌑", name: "Глубина", art: "img/chest-dolphin.webp", title: "БЕЗДНА ЗОВЁТ", hook: "🚀 А вдруг повезёт?", price: 100, pool: pool("💐", "🏆", "💍", "💎", "🍬", "🍀", "🏮", "🎒", "📅", "🧙", "🎅") },
+  { icon: "⚓", name: "Затонувший корабль", art: "img/chest-anchor.webp", title: "ОХОТА ЗА РЕДКОСТЯМИ", hook: "👑 Коллекционные", price: 500, pool: pool("💎", "🎅", "🔔", "🧿", "🎩", "🌸", "🔮", "🧪", "💘", "🥀", "💀", "💠", "🧞") },
+  { icon: "👑", name: "Сокровищница", art: "img/chest-crown.webp", title: "СОКРОВИЩНИЦА", hook: "💎 Самое дорогое", price: 2500, pool: pool("🧪", "🥀", "⌚", "💋", "👜", "🐈‍⬛", "🍑", "🧢", "🐕", "💖", "🐸") },
 ];
 chests.forEach((chest) => {
-  const chance = STARS_CHANCE[chest.name] || 0;
-  const gifts = chest.pool.reduce((sum, i) => sum + i.weight, 0);
-  const [min, max] = STARS_RANGE[chest.name];
-  chest.pool.push({ name: "⭐ Звёзды", type: "stars", weight: (gifts * chance) / (1 - chance), min, max });
+  const gifts = chest.pool;
+  const back = chest.price * PAYBACK;
+  // чем дороже подарок, тем реже он выпадает
+  chest.pool = gifts.map((i) => ({ ...i, weight: (back * (1 - STARS_PART)) / gifts.length / i.value }));
+  const chance = 1 - chest.pool.reduce((sum, i) => sum + i.weight, 0);
+  const mean = (back * STARS_PART) / chance;
+  chest.pool.push({ name: "⭐ Звёзды", type: "stars", weight: chance,
+    min: Math.max(1, Math.round(mean * 0.5)), max: Math.max(2, Math.round(mean * 1.5)) });
 });
 // ==============================================================
 
@@ -74,7 +103,7 @@ function gain(item) {
 function sell(item) {
   if (!owned[item.name]) return false;
   owned[item.name]--;
-  add(item.value);
+  add(sellValue(item));
   return true;
 }
 
@@ -95,7 +124,8 @@ page.hidden = true;
 document.body.append(page);
 
 const card = (item, extraText = "") => {
-  const [icon, name] = item.name.split(" ");
+  const [icon, ...words] = item.name.split(" ");
+  const name = words.join(" ");
   return `<div class="card ${item.type}"><span class="icon">${icon}</span>${name}${extraText}</div>`;
 };
 
@@ -164,6 +194,7 @@ spinSound.addEventListener("error", () => (hasSpinSound = false));
 let count = 1;
 let spinning = false;
 
+const percent = (p) => (p >= 1 ? p.toFixed(1) : p.toPrecision(2));
 const icon = (item) => item.name.split(" ")[0];
 const rarity = { stars: "звёзды", "": "обычный", rare: "редкий", epic: "эпический", legend: "легенда" };
 const CELL = 92; // ширина одной ячейки ленты, должна совпадать с style.css
@@ -199,8 +230,9 @@ function showChest(chest) {
     <h3 class="dropTitle">Сокровища внутри</h3>
     <div class="drops">${drops
       .map((i) => {
-        const [emoji, name] = i.name.split(" ");
-        return `<div class="drop ${i.type}"><small>${((i.weight / total) * 100).toFixed(1)}%</small>
+        const [emoji, ...words] = i.name.split(" ");
+  const name = words.join(" ");
+        return `<div class="drop ${i.type}"><small>${percent((i.weight / total) * 100)}%</small>
           <span class="icon">${emoji}</span><b>${name}</b>
           <em>${rarity[i.type]}</em><i>⭐ ${i.type === "stars" ? `${i.min}–${i.max}` : i.value}</i></div>`;
       })
@@ -1257,15 +1289,16 @@ function showWin(chest, gifts, stars) {
       update(chest);
       return;
     }
-    const total = left.reduce((sum, i) => sum + i.value, 0);
+    const total = left.reduce((sum, i) => sum + sellValue(i), 0);
     winBox.innerHTML = `<div class="winCard">
       <h3>Твой улов!</h3>
       ${stars ? `<p>и ещё ⭐ +${stars} уже на балансе</p>` : ""}
       <div class="winList">${left
         .map((item, n) => {
-          const [emoji, name] = item.name.split(" ");
+          const [emoji, ...words] = item.name.split(" ");
+  const name = words.join(" ");
           return `<div class="winRow"><span class="winIcon ${item.type}">${emoji}</span>
-            <b>${name}<small>⭐ ${item.value}</small></b>
+            <b>${name}<small>⭐ ${sellValue(item)}</small></b>
             <button data-sell="${n}">Продать</button>
             <button class="up" data-up="${n}">Улучшить</button></div>`;
         })
@@ -1311,7 +1344,8 @@ const chanceOf = (from, to) => Math.min(UP_MAX, (UP_EDGE * from.value) / to.valu
 const better = () => items.filter((i) => source && i.value > source.value).sort((a, b) => a.value - b.value);
 
 const giftCard = (item, attr, extraText, active) => {
-  const [emoji, name] = item.name.split(" ");
+  const [emoji, ...words] = item.name.split(" ");
+  const name = words.join(" ");
   return `<button class="drop ${item.type}${active ? " picked" : ""}" ${attr}>
     <small>${extraText}</small><span class="icon">${emoji}</span><b>${name}</b><i>⭐ ${item.value}</i></button>`;
 };
@@ -1336,7 +1370,8 @@ const SLOT_ART = {
 
 const slot = (item, empty) => {
   if (!item) return `<div class="slot empty">${SLOT_ART[empty[0]]}<p>${empty[1]}</p></div>`;
-  const [emoji, name] = item.name.split(" ");
+  const [emoji, ...words] = item.name.split(" ");
+  const name = words.join(" ");
   return `<div class="slot ${item.type}"><span class="icon">${emoji}</span><b>${name}</b><i>⭐ ${item.value}</i></div>`;
 };
 
@@ -1395,7 +1430,7 @@ function drawUpgrade() {
     ${mine.length
       ? `<div class="drops">${mine.map((i) => giftCard(i, `data-src="${items.indexOf(i)}"`, "× " + owned[i.name], i === source)).join("")}</div>`
       : `<p class="upEmpty">Пока пусто. Открой сундук, чтобы получить подарок.</p>`}
-    ${source ? `<button class="ghost" id="upSell">Продать ${source.name} за ${source.value} ⭐</button>` : ""}
+    ${source ? `<button class="ghost" id="upSell">Продать ${source.name} за ${sellValue(source)} ⭐</button>` : ""}
     </div>
     <div class="upPanel">
     <h3 class="dropTitle">Цели</h3>

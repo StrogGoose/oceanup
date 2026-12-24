@@ -152,3 +152,5 @@ html body .gameMenu .banner:last-child:nth-child(even) { grid-column: 1 / -1; }
 html body #games > .btn { width: auto; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: #fff; font-size: 13px; box-shadow: none; animation: none; }
 html body #games > .btn[hidden] { display: none; }
 html body .banner em { white-space: nowrap; }
+html body [data-art="crown"] { --icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2048%2048%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M8%2036L5%2013l12%2010%207-15%207%2015%2012-10-3%2023zM9%2042h30%27/%3E%3C/svg%3E"); }
+html body #chestList .banner:last-child:nth-child(odd) { grid-column: 1 / -1; }

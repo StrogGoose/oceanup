@@ -13,7 +13,7 @@
     if (started) return;
     started = true;
     const script = document.createElement("script");
-    script.src = "app.js?v=58";
+    script.src = "app.js?v=60";
     document.body.append(script);
   }
 
