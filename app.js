@@ -50,6 +50,57 @@ const items = [
   { name: "🐕 Пёс сопротивления", type: "legend", value: 33000 },
   { name: "💖 Кулон-сердце", type: "legend", value: 79700 },
   { name: "🐸 Плюшевый Пепе", type: "legend", value: 440600 },
+  // остальные коллекции: минимальные цены на Fragment 29.10.2026 (часть на 25.12.2026), 1 TON ≈ 48 ⭐
+  { name: "🧁 Капкейк", type: "epic", value: 240 },
+  { name: "🍭 Гипно-леденец", type: "epic", value: 240 },
+  { name: "🎃 Бешеная тыква", type: "epic", value: 1010 },
+  { name: "🐻‍❄️ Игрушечный мишка", type: "epic", value: 2330 },
+  { name: "🎮 Тамагочи", type: "epic", value: 240 },
+  { name: "🗝 Клавиша ввода", type: "epic", value: 380 },
+  { name: "🍓 Ягодный короб", type: "epic", value: 480 },
+  { name: "🐰 Желейный зайчик", type: "epic", value: 430 },
+  { name: "🕯 Свеча на ДР", type: "epic", value: 290 },
+  { name: "🧨 Большой год", type: "epic", value: 240 },
+  { name: "💞 Парные кольца", type: "epic", value: 2160 },
+  { name: "🎀 Бабочка", type: "epic", value: 340 },
+  { name: "🍡 Карамельная трость", type: "epic", value: 240 },
+  { name: "🔥 Холодное пламя", type: "epic", value: 340 },
+  { name: "🍪 Пряничное сердце", type: "epic", value: 290 },
+  { name: "💒 Кольцо с бриллиантом", type: "epic", value: 1730 },
+  { name: "🥚 Пасхальное яйцо", type: "epic", value: 240 },
+  { name: "🧹 Летающая метла", type: "epic", value: 670 },
+  { name: "🧦 Свежие носки", type: "epic", value: 290 },
+  { name: "🍦 Мороженое", type: "epic", value: 340 },
+  { name: "🍜 Рамен", type: "epic", value: 340 },
+  { name: "🔷 Ионный самоцвет", type: "epic", value: 4080 },
+  { name: "🃏 Колпак шута", type: "epic", value: 240 },
+  { name: "💗 Свеча любви", type: "epic", value: 580 },
+  { name: "🚗 Лоурайдер", type: "epic", value: 5040 },
+  { name: "⚗ Магическое зелье", type: "epic", value: 3600 },
+  { name: "🏅 Мини-Оскар", type: "epic", value: 3740 },
+  { name: "🌙 Лунный кулон", type: "epic", value: 340 },
+  { name: "📿 Браслет из гвоздя", type: "epic", value: 7150 },
+  { name: "😺 Неко-шлем", type: "epic", value: 2160 },
+  { name: "🧴 Флакон духов", type: "epic", value: 4130 },
+  { name: "🦩 Надувной круг", type: "epic", value: 240 },
+  { name: "📻 Проигрыватель", type: "epic", value: 620 },
+  { name: "🐍 Коробка со змеёй", type: "epic", value: 240 },
+  { name: "🔵 Снежный шар", type: "epic", value: 340 },
+  { name: "🧤 Варежки", type: "epic", value: 480 },
+  { name: "🍷 Пряное вино", type: "epic", value: 240 },
+  { name: "📓 Звёздный блокнот", type: "epic", value: 240 },
+  { name: "🏄 Сёрфборд", type: "epic", value: 380 },
+  { name: "🎄 Зимний венок", type: "epic", value: 290 },
+  { name: "🧱 Кирпич ремесленника", type: "epic", value: 4080 },
+  { name: "🌠 Астральный осколок", type: "epic", value: 7060 },
+  { name: "⛑ Геройский шлем", type: "legend", value: 9550 },
+  { name: "🕶 Очки Дурова", type: "legend", value: 10990 },
+  { name: "👠 Шпильки", type: "epic", value: 960 },
+  { name: "🍄 Шпионский мухомор", type: "epic", value: 340 },
+  { name: "🥇 Медаль победы", type: "epic", value: 290 },
+  { name: "🫀 Сердце в клетке", type: "epic", value: 860 },
+  { name: "🪆 Кукла вуду", type: "epic", value: 2060 },
+  { name: "🧺 Рождественский чулок", type: "epic", value: 240 },
 ];
 const SELL_PART = 0.85; // за продажу дают 85% цены, как при обмене подарка в Telegram
 const sellValue = (item) => Math.floor(item.value * SELL_PART);
@@ -63,13 +114,34 @@ const STARS_PART = 0.3;
 const pool = (...icons) => items.filter((i) => icons.includes(i.name.split(" ")[0]));
 
 const chests = [
-  { icon: "🪸", name: "Риф", art: "img/chest-pearl.webp", title: "МИЛЫЙ СЮРПРИЗ", hook: "⚡ Лёгкий старт", price: 10, pool: pool("💝", "🧸", "🎁", "🌹") },
-  { icon: "🎄", name: "Новогодний", art: "img/chest-gift.webp", title: "ПОД ЁЛКОЙ", hook: "🔥 Новогодний хит", price: 30, pool: pool("🧸", "🎂", "💐", "🚀", "🍾", "🏆") },
-  { icon: "🌑", name: "Глубина", art: "img/chest-dolphin.webp", title: "БЕЗДНА ЗОВЁТ", hook: "🚀 А вдруг повезёт?", price: 100, pool: pool("💐", "🏆", "💍", "💎", "🍬", "🍀", "🏮", "🎒", "📅", "🧙", "🎅") },
-  { icon: "⚓", name: "Затонувший корабль", art: "img/chest-anchor.webp", title: "ОХОТА ЗА РЕДКОСТЯМИ", hook: "👑 Коллекционные", price: 500, pool: pool("💎", "🎅", "🔔", "🧿", "🎩", "🌸", "🔮", "🧪", "💘", "🥀", "💀", "💠", "🧞") },
-  { icon: "👑", name: "Сокровищница", art: "img/chest-crown.webp", title: "СОКРОВИЩНИЦА", hook: "💎 Самое дорогое", price: 2500, pool: pool("🧪", "🥀", "⌚", "💋", "👜", "🐈‍⬛", "🍑", "🧢", "🐕", "💖", "🐸") },
+  { key: "pearl", side: "💝,🧸,🎁,🌹", icon: "🪸", name: "Риф", title: "МИЛЫЙ СЮРПРИЗ", hook: "⚡ Лёгкий старт", price: 10, pool: pool("💝", "🧸", "🎁", "🌹") },
+  { key: "gift", side: "🧸,🎂,🚀,🍾", icon: "🎄", name: "Новогодний", title: "ПОД ЁЛКОЙ", hook: "🔥 Новогодний хит", price: 30, pool: pool("🧸", "🎂", "💐", "🚀", "🍾", "🏆") },
+  { key: "dolphin", side: "💎,🍬,🍀,🎅", icon: "🌑", name: "Глубина", title: "БЕЗДНА ЗОВЁТ", hook: "🚀 А вдруг повезёт?", price: 100, pool: pool("💐", "🏆", "💍", "💎", "🍬", "🍀", "🏮", "🎒", "📅", "🧙", "🎅") },
+  { key: "anchor", side: "🔮,💀,🧞,🎩", icon: "⚓", name: "Затонувший корабль", title: "ОХОТА ЗА РЕДКОСТЯМИ", hook: "👑 Коллекционные", price: 500, pool: pool("💎", "🎅", "🔔", "🧿", "🎩", "🌸", "🔮", "🧪", "💘", "🥀", "💀", "💠", "🧞") },
+  { key: "crown", side: "🐸,🐕,🧢,💖", icon: "👑", name: "Сокровищница", title: "СОКРОВИЩНИЦА", hook: "💎 Самое дорогое", price: 2500, pool: pool("🧪", "🥀", "⌚", "💋", "👜", "🐈‍⬛", "🍑", "🧢", "🐕", "💖", "🐸") },
+  { key: "🧁", side: "💐,🍭,🍡,🍦", color: "#ff6fb5", name: "СЛАДКАЯ ЛАВКА", title: "СЛАДКАЯ ЛАВКА", hook: "🍭 Вкусный старт", price: 50, pool: pool("🎁", "🎂", "💐", "🧁", "🍭", "🍡", "🍦") },
+  { key: "🦩", side: "🍾,🏆,🍦,🏄", color: "#3ddc84", name: "ЛЕТНИЙ БРИЗ", title: "ЛЕТНИЙ БРИЗ", hook: "🏖 Жаркий", price: 75, pool: pool("🚀", "🍾", "🏆", "🦩", "🍦", "🏄") },
+  { key: "🕯", side: "💎,🧨,🎀,🍪", color: "#ff8a3d", name: "ПРАЗДНИЧНЫЙ", title: "ПРАЗДНИЧНЫЙ", hook: "🎂 С днюхой", price: 150, pool: pool("🏆", "💎", "🕯", "🧨", "🎀", "🍪") },
+  { key: "🔵", side: "🧤,🎄,🧺,🍷", color: "#8fc4ff", name: "СНЕЖНЫЙ ВЕЧЕР", title: "СНЕЖНЫЙ ВЕЧЕР", hook: "❄️ Зимний", price: 200, pool: pool("💍", "🔵", "🧤", "🎄", "🧺", "🍷") },
+  { key: "🎃", side: "🧹,🍄,🧙,🪆", color: "#ff7a18", name: "НОЧЬ ПРИЗРАКОВ", title: "НОЧЬ ПРИЗРАКОВ", hook: "🎃 Жутко весело", price: 250, pool: pool("💎", "🎃", "🧹", "🍄", "🧙", "🪆") },
+  { key: "🐰", side: "🧁,🍓,🍪,🧦", color: "#7bd65a", name: "ЛАВКА МИЛОТЫ", title: "ЛАВКА МИЛОТЫ", hook: "🐰 Милахи", price: 350, pool: pool("🏆", "🐰", "🐻‍❄️", "🧁", "🍓", "🍪", "🧦") },
+  { key: "📻", side: "🗝,📓,🌙,🎒", color: "#a970ff", name: "РЕТРО", title: "РЕТРО", hook: "🎵 Ностальгия", price: 600, pool: pool("📻", "🎮", "🗝", "📓", "🌙", "🎒") },
+  { key: "💗", side: "💞,💒,💘,🧪", color: "#ff4f86", name: "ЛЮБОВЬ", title: "ЛЮБОВЬ", hook: "💘 Для двоих", price: 900, pool: pool("💗", "🫀", "💞", "💒", "💘", "🧪") },
+  { key: "🔷", side: "💞,🌙,💠,🧴", color: "#62dcff", name: "ДРАГОЦЕННОСТИ", title: "ДРАГОЦЕННОСТИ", hook: "💍 Блеск", price: 1200, pool: pool("💒", "💞", "🌙", "💠", "🔷", "🧴") },
+  { key: "⚗", side: "🔮,🧞,🌠,🍜", color: "#4a6bff", name: "АЛХИМИЯ", title: "АЛХИМИЯ", hook: "⚗️ Опыты", price: 1500, pool: pool("⚗", "🧪", "🔮", "🧞", "🌠", "🍜") },
+  { key: "👠", side: "🎩,🧴,😺,🕶", color: "#ff4fd8", name: "СТИЛЬ", title: "СТИЛЬ", hook: "🕶 На стиле", price: 2000, pool: pool("👠", "🎀", "🎩", "🧴", "😺", "🕶") },
+  { key: "🚗", side: "🧱,😺,📿,👜", color: "#ffb020", name: "УЛИЦЫ", title: "УЛИЦЫ", hook: "🚗 Дерзкий", price: 3000, pool: pool("🚗", "🧱", "⛑", "😺", "📿", "👜") },
+  { key: "🏅", side: "⛑,🌠,👜,⌚", color: "#ffd166", name: "СЛАВА", title: "СЛАВА", hook: "🏅 Победитель", price: 4000, pool: pool("🍑", "🏅", "⛑", "🌠", "👜", "⌚") },
+  { key: "🌠", side: "🕶,📿,🐈‍⬛,🍑", color: "#c58bff", name: "АРТЕФАКТЫ", title: "АРТЕФАКТЫ", hook: "🌠 Редчайшее", price: 5000, pool: pool("🌠", "⛑", "🕶", "📿", "🐈‍⬛", "🍑") },
+  { key: "🕶", side: "🧢,🐕,💖,🐸", color: "#ff4d5e", name: "ЭЛИТА", title: "ЭЛИТА", hook: "👑 Для смелых", price: 10000, pool: pool("🕶", "👜", "🧢", "🐕", "💖", "🐸") },
 ];
-chests.forEach((chest) => {
+
+// кейсы из админ-панели: опубликованные лежат в cases.js, свои черновики видны только тебе
+const myCases = () => load("myCases", window.OCEAN_CASES || []);
+const toChest = (c) => ({ key: c.hero, side: c.gifts.filter((g) => g !== c.hero).slice(0, 4).join(","), color: c.color,
+  name: c.title, title: c.title, hook: c.hook, price: c.price, custom: c.id, pool: pool(...c.gifts) });
+
+function prepare(chest) {
   const gifts = chest.pool;
   const back = chest.price * PAYBACK;
   // чем дороже подарок, тем реже он выпадает
@@ -78,7 +150,20 @@ chests.forEach((chest) => {
   const mean = (back * STARS_PART) / chance;
   chest.pool.push({ name: "⭐ Звёзды", type: "stars", weight: chance,
     min: Math.max(1, Math.round(mean * 0.5)), max: Math.max(2, Math.round(mean * 1.5)) });
-});
+  return chest;
+}
+// кейс честный, только если на звёзды остаётся шанс: цена не слишком велика для подарков
+const fits = (price, gifts) => {
+  const list = pool(...gifts);
+  return list.length > 0 && list.reduce((sum, i) => sum + (price * PAYBACK * (1 - STARS_PART)) / list.length / i.value, 0) <= 0.9;
+};
+chests.forEach(prepare);
+const builtIn = chests.length;
+function reloadCustom() {
+  chests.splice(builtIn);
+  chests.push(...myCases().filter((c) => fits(c.price, c.gifts)).map((c) => prepare(toChest(c))));
+}
+reloadCustom();
 // ==============================================================
 
 let coins = load("coins", 25);
@@ -111,6 +196,9 @@ function pick(pool) {
   let n = Math.random() * pool.reduce((sum, i) => sum + i.weight, 0);
   return pool.find((i) => (n -= i.weight) < 0) ?? pool[pool.length - 1];
 }
+
+const escape = (text) => String(text).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const tint = (chest) => (/^#[0-9a-f]{6}$/i.test(chest.color) ? `--glow:${chest.color}aa;--rim:${chest.color}` : "");
 
 function add(amount) {
   coins += amount;
@@ -216,7 +304,7 @@ function showChest(chest) {
     <div class="chestHead">
       <button id="back">‹ Назад</button>
     </div>
-    <div class="banner chestArt" data-art="${chest.art.match(/chest-(\w+)/)[1]}" style="background-image:url(${chest.art})"><span><small>${chest.hook}</small><b>${chest.title}</b></span></div>
+    <div class="banner chestArt" data-art="${chest.key}" data-side="${chest.side}" style="${tint(chest)}"><span><small>${escape(chest.hook)}</small><b>${escape(chest.title)}</b></span></div>
     <div class="machine">
       <div id="lanes"></div>
       <p id="result"></p>
@@ -524,12 +612,13 @@ function render() {
   renderShop();
   renderAwards();
   levelText.textContent = `🏅 Уровень ${Math.floor(xp / 5) + 1} · до следующего сундуков: ${5 - (xp % 5)}`;
-  $("chestList").replaceChildren(...chests.map((chest) => {
+  $("chestList").replaceChildren(...[...chests].sort((a, b) => a.price - b.price).map((chest) => {
     const card = document.createElement("button");
     card.className = "banner";
-    card.style.backgroundImage = `url(${chest.art})`;
-    card.dataset.art = chest.art.match(/chest-(\w+)/)[1];
-    card.innerHTML = `<span><small>${chest.hook}</small><b>${chest.title}</b><em>⭐ ${chest.price}</em></span>`;
+    card.dataset.art = chest.key;
+    card.dataset.side = chest.side;
+    card.style.cssText = tint(chest);
+    card.innerHTML = `<span><small>${escape(chest.hook)}</small><b>${escape(chest.title)}</b><em>⭐ ${chest.price}</em></span>`;
     card.onclick = () => showChest(chest);
     return card;
   }));
@@ -1558,6 +1647,199 @@ if (user?.id) {
   $("profile").append(idText);
 }
 
+// ================= КОДЫ НА ЗВЁЗДЫ =================
+// У сайта нет сервера, поэтому админ не может менять чужой баланс напрямую.
+// Вместо этого он подписывает код секретным ключом, а игрок вводит его у себя.
+// В игре лежит только открытый ключ (keys.js): проверить код им можно, подделать нельзя.
+const ECDSA = { name: "ECDSA", namedCurve: "P-256" };
+const SIGN = { name: "ECDSA", hash: "SHA-256" };
+const toText = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const toBytes = (text) => Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+const encode = (text) => new TextEncoder().encode(text);
+
+const redeemBox = document.createElement("div");
+redeemBox.className = "redeem";
+redeemBox.innerHTML = `<b>🎟 Код на звёзды</b>
+  <input type="text" placeholder="Вставь код" autocomplete="off" autocapitalize="off">
+  <button class="btn">Получить</button><p></p>`;
+$("stats").after(redeemBox);
+redeemBox.querySelector("button").onclick = async () => {
+  const input = redeemBox.querySelector("input");
+  const answer = await redeem(input.value.trim());
+  redeemBox.querySelector("p").textContent = answer;
+  if (answer.startsWith("Начислено")) input.value = "";
+};
+
+let redeeming = false;
+async function redeem(code) {
+  if (redeeming) return "Подожди секунду";
+  redeeming = true;
+  try {
+    const [mark, id, amount, nonce, until, signature] = code.split(".");
+    if (mark !== "OU" || !signature) return "Это не похоже на код";
+    if (!window.OCEAN_ADMIN_KEY) return "Коды ещё не включены";
+    const key = await crypto.subtle.importKey("raw", toBytes(window.OCEAN_ADMIN_KEY), ECDSA, false, ["verify"]);
+    const real = await crypto.subtle.verify(SIGN, key, toBytes(signature), encode([mark, id, amount, nonce, until].join(".")));
+    if (!real) return "Код неверный";
+    if (Number(id) !== user?.id) return "Этот код выдан другому игроку";
+    if (Date.now() > Number(until)) return "Срок кода истёк";
+    const used = load("codes", {});
+    if (used[nonce]) return "Этот код уже использован";
+    Object.keys(used).forEach((old) => used[old] < Date.now() && delete used[old]);
+    used[nonce] = Number(until);
+    save("codes", used);
+    add(Number(amount));
+    return `Начислено ⭐ ${amount}`;
+  } catch {
+    return "Не получилось проверить код";
+  } finally {
+    redeeming = false;
+  }
+}
+
+// секретный ключ админа: в его личном облаке Telegram или на этом устройстве
+const cloudStore = tg?.isVersionAtLeast?.("6.9") ? tg.CloudStorage : null;
+const readSecret = () => new Promise((done) => {
+  const local = localStorage.getItem("adminKey");
+  if (local || !cloudStore) return done(local);
+  cloudStore.getItem("adminKey", (error, value) => done(error ? null : value || null));
+});
+function writeSecret(value) {
+  localStorage.setItem("adminKey", value);
+  cloudStore?.setItem("adminKey", value);
+}
+
+// ================= ИНСТРУМЕНТЫ АДМИНА =================
+function adminTools(panel) {
+  const tools = document.createElement("div");
+  tools.className = "tools";
+  tools.innerHTML = `
+    <b>💸 Звёзды игроку</b>
+    <input id="giveId" type="text" inputmode="numeric" placeholder="Telegram ID игрока">
+    <input id="giveSum" type="number" inputmode="numeric" placeholder="Сколько ⭐">
+    <button class="btn" id="giveMake">Создать код</button>
+    <details><summary>Ключ для кодов</summary>
+      <button class="btn" id="keyMake">Создать ключ (один раз)</button>
+      <button class="btn" id="keyShow">Показать keys.js</button>
+      <button class="btn" id="keyBackup">Резервная копия ключа</button>
+      <input id="keyPaste" type="text" placeholder="Вставить резервную копию">
+      <button class="btn" id="keyRestore">Восстановить ключ</button>
+    </details>
+    <b>📦 Свои кейсы</b>
+    <input id="caseTitle" type="text" maxlength="28" placeholder="Название">
+    <input id="caseHook" type="text" maxlength="28" placeholder="Подпись, например 🔥 Хит">
+    <input id="casePrice" type="number" inputmode="numeric" placeholder="Цена в ⭐">
+    <label>Цвет свечения <input id="caseColor" type="color" value="#2f8dff"></label>
+    <p>Нажми на подарки. Первый выбранный будет в центре обложки.</p>
+    <div id="casePick"></div>
+    <button class="btn" id="caseAdd">Добавить кейс</button>
+    <div id="caseMine"></div>
+    <button class="btn" id="caseExport">Скопировать cases.js</button>
+    <p id="adminSay"></p>
+    <textarea id="adminOut" rows="4" readonly hidden></textarea>`;
+  panel.append(tools);
+  const q = (id) => tools.querySelector("#" + id);
+  const say = (text) => (q("adminSay").textContent = text);
+  async function give(text, note) {
+    q("adminOut").hidden = false;
+    q("adminOut").value = text;
+    try {
+      await navigator.clipboard.writeText(text);
+      say(`Скопировано. ${note}`);
+    } catch {
+      say(`Выдели и скопируй текст ниже. ${note}`);
+    }
+  }
+  const keysFile = (open) => `// открытый ключ для проверки кодов, его можно выкладывать\nwindow.OCEAN_ADMIN_KEY = "${open}";\n`;
+  const openFrom = (jwk) => toText(Uint8Array.from([4, ...toBytes(jwk.x), ...toBytes(jwk.y)]));
+
+  q("keyMake").onclick = async () => {
+    if (await readSecret()) return say("Ключ уже есть. Нажми «Показать keys.js»");
+    const pair = await crypto.subtle.generateKey(ECDSA, true, ["sign", "verify"]);
+    const jwk = await crypto.subtle.exportKey("jwk", pair.privateKey);
+    writeSecret(JSON.stringify(jwk));
+    give(keysFile(openFrom(jwk)), "Вставь это в keys.js и залей на GitHub");
+  };
+  q("keyShow").onclick = async () => {
+    const secret = await readSecret();
+    if (!secret) return say("Ключа пока нет");
+    give(keysFile(openFrom(JSON.parse(secret))), "Это содержимое keys.js");
+  };
+  q("keyBackup").onclick = async () => {
+    const secret = await readSecret();
+    if (!secret) return say("Ключа пока нет");
+    give(secret, "СЕКРЕТ: никому не отправляй и не клади на GitHub");
+  };
+  q("keyRestore").onclick = async () => {
+    try {
+      const jwk = JSON.parse(q("keyPaste").value);
+      await crypto.subtle.importKey("jwk", jwk, ECDSA, false, ["sign"]);
+      writeSecret(JSON.stringify(jwk));
+      q("keyPaste").value = "";
+      say("Ключ восстановлен");
+    } catch {
+      say("Это не похоже на ключ");
+    }
+  };
+  q("giveMake").onclick = async () => {
+    const id = q("giveId").value.trim();
+    const amount = Math.floor(Number(q("giveSum").value));
+    if (!/^\d{5,15}$/.test(id)) return say("Впиши Telegram ID цифрами (игрок видит его в профиле)");
+    if (!(amount > 0 && amount <= 1000000)) return say("Сумма от 1 до 1 000 000");
+    const secret = await readSecret();
+    if (!secret) return say("Сначала создай ключ");
+    const key = await crypto.subtle.importKey("jwk", JSON.parse(secret), ECDSA, false, ["sign"]);
+    const nonce = toText(crypto.getRandomValues(new Uint8Array(6)));
+    const text = ["OU", id, amount, nonce, Date.now() + 7 * 864e5].join(".");
+    give(`${text}.${toText(await crypto.subtle.sign(SIGN, key, encode(text)))}`, "Отправь код игроку, действует 7 дней");
+  };
+
+  const picked = [];
+  q("casePick").replaceChildren(...items.map((item) => {
+    const emoji = item.name.split(" ")[0];
+    const button = document.createElement("button");
+    button.type = "button";
+    button.title = item.name;
+    button.innerHTML = `<span class="drop"><span class="icon">${emoji}</span></span><small>${item.value}</small>`;
+    button.onclick = () => {
+      const at = picked.indexOf(emoji);
+      if (at < 0) picked.push(emoji);
+      else picked.splice(at, 1);
+      button.classList.toggle("on", at < 0);
+    };
+    return button;
+  }));
+
+  function refresh() {
+    reloadCustom();
+    render();
+    q("caseMine").replaceChildren(...myCases().map((c) => {
+      const row = document.createElement("div");
+      row.innerHTML = `<span>${escape(c.title)} · ${c.price} ⭐</span><button type="button">Удалить</button>`;
+      row.querySelector("button").onclick = () => {
+        save("myCases", myCases().filter((other) => other.id !== c.id));
+        refresh();
+      };
+      return row;
+    }));
+  }
+  q("caseAdd").onclick = () => {
+    const title = q("caseTitle").value.trim().toUpperCase();
+    const price = Math.floor(Number(q("casePrice").value));
+    if (!title) return say("Впиши название");
+    if (!(price > 0)) return say("Впиши цену");
+    if (picked.length < 3) return say("Выбери хотя бы 3 подарка");
+    if (!fits(price, picked)) return say("Цена слишком большая для таких подарков: выбери дороже подарки или снизь цену");
+    save("myCases", [...myCases(), { id: Date.now(), title, hook: q("caseHook").value.trim(), price,
+      color: q("caseColor").value, hero: picked[0], gifts: [...picked] }]);
+    refresh();
+    say("Кейс добавлен. Игроки увидят его после обновления cases.js на GitHub");
+  };
+  q("caseExport").onclick = () =>
+    give(`// кейсы из админ-панели\nwindow.OCEAN_CASES = ${JSON.stringify(myCases(), null, 2)};\n`, "Замени этим всё в cases.js и залей на GitHub");
+  setTimeout(refresh);
+}
+
 if (isLocal || ADMIN_IDS.includes(user?.id)) {
   const panel = document.createElement("div");
   panel.className = "admin";
@@ -1588,6 +1870,7 @@ if (isLocal || ADMIN_IDS.includes(user?.id)) {
     };
   });
   $("stats").after(panel);
+  adminTools(panel);
 }
 
 // ===== ТЕЛЕФОН: без приближения и с убирающейся клавиатурой =====
