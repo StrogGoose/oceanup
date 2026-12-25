@@ -141,10 +141,10 @@
     card.prepend(box);
   }
 
-  const PLACES = ".strip > span, .drop > .icon, .slot > .icon, .winIcon, .lane-prize";
+  const PLACES = ".strip > span, .drop > .icon, .slot > .icon, .winIcon, .lane-prize, .cell > .icon";
   function dress(element) {
     // в длинной ленте картинки стоят на месте, чтобы телефон не тормозил
-    const still = element.matches(".strip > span:not(.center)");
+    const still = element.matches(".strip > span:not(.center), .cell > .icon");
     const emoji = element.textContent.trim();
     if (!images[emoji]) return;
     const image = picture(images[emoji], "gift-art", still);

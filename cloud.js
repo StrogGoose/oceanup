@@ -12,9 +12,13 @@
   function start() {
     if (started) return;
     started = true;
-    const script = document.createElement("script");
-    script.src = "app.js?v=64";
-    document.body.append(script);
+    // по очереди: игре «Шторм» нужен уже загруженный app.js
+    ["app.js?v=65", "storm.js?v=65"].forEach((src) => {
+      const script = document.createElement("script");
+      script.src = src;
+      script.async = false;
+      document.body.append(script);
+    });
   }
 
   // вне Telegram (например, в Live Server) играем без облака
