@@ -125,6 +125,7 @@ if (typeof document !== "undefined") (() => {
       <div class="st-row">
         <button class="st-small" data-st="speed"></button>
         <button class="st-small" data-st="auto"></button>
+        <button class="st-small" data-st="sound" aria-label="Звук"></button>
       </div>
       <p class="st-net"></p>
     </div>`;
@@ -180,8 +181,160 @@ if (typeof document !== "undefined") (() => {
     act("back").disabled = busy;
     $("me").disabled = busy;
     act("speed").textContent = `Скорость ${"●".repeat(speed + 1)}${"○".repeat(2 - speed)}`;
+    act("sound").textContent = muted ? "🔇" : "🔊";
     act("auto").textContent = auto ? `Стоп (${auto})` : "Автоспин ×10";
     q(".st-net").textContent = net ? `За этот заход: ${net > 0 ? "+" : "−"}${Math.abs(net)} ⭐` : "";
+  }
+
+  // ===== звуки: всё синтезируется в браузере, общий выключатель с остальной игрой =====
+  let ac, master, noiseData;
+  function sound() {
+    if (muted || !window.AudioContext) return null;
+    if (!ac) {
+      ac = new AudioContext();
+      master = ac.createDynamicsCompressor(); // чтобы наложенные звуки не хрипели
+      master.connect(ac.destination);
+      noiseData = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+      const data = noiseData.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    ac.resume();
+    return ac;
+  }
+  function envelope(at, length, volume) {
+    const gain = ac.createGain();
+    gain.gain.setValueAtTime(0.001, at);
+    gain.gain.exponentialRampToValueAtTime(volume, at + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.001, at + length);
+    gain.connect(master);
+    return gain;
+  }
+  function tone(freq, { delay = 0, length = 0.15, volume = 0.12, type = "triangle", to } = {}) {
+    if (!sound()) return;
+    const at = ac.currentTime + delay;
+    const osc = ac.createOscillator();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, at);
+    if (to) osc.frequency.exponentialRampToValueAtTime(to, at + length);
+    osc.connect(envelope(at, length, volume));
+    osc.start(at);
+    osc.stop(at + length + 0.02);
+  }
+  function noise({ delay = 0, length = 0.3, volume = 0.15, from = 800, to = 200, type = "lowpass" } = {}) {
+    if (!sound()) return;
+    const at = ac.currentTime + delay;
+    const source = ac.createBufferSource();
+    source.buffer = noiseData;
+    const filter = ac.createBiquadFilter();
+    filter.type = type;
+    filter.frequency.setValueAtTime(from, at);
+    filter.frequency.exponentialRampToValueAtTime(to, at + length);
+    source.connect(filter).connect(envelope(at, length, volume));
+    source.start(at);
+    source.stop(at + length + 0.02);
+  }
+  const notes = (list, gap, options) => list.forEach((freq, i) => tone(freq, { ...options, delay: i * gap }));
+  const SFX = {
+    spin: () => noise({ from: 300, to: 3000, length: 0.28, volume: 0.1, type: "bandpass" }),
+    land: () => [0, 1, 2, 3, 4, 5].forEach((i) => tone(190 + i * 14, { delay: 0.16 + i * 0.03, length: 0.07, volume: 0.07, type: "sine", to: 90 })),
+    // с каждым осыпанием подряд мелодия выше
+    win: (chain) => { const base = 520 * 2 ** (Math.min(chain, 7) / 6); notes([base, base * 1.26, base * 1.5, base * 2], 0.06, { length: 0.22 }); },
+    pop: () => { noise({ from: 5000, to: 900, length: 0.18, volume: 0.12, type: "highpass" }); tone(900, { length: 0.1, to: 200, volume: 0.08, type: "square" }); },
+    crystal: () => notes([1568, 2093, 2637], 0.05, { length: 0.3, volume: 0.07, type: "sine" }),
+    vortex: () => { tone(110, { length: 0.5, to: 440, type: "sawtooth", volume: 0.09 }); noise({ from: 2500, to: 200, length: 0.4, volume: 0.1 }); },
+    multiply: () => { tone(300, { length: 0.45, to: 1500, type: "sawtooth", volume: 0.07 }); notes([1047, 1319, 1568], 0.07, { delay: 0.4, length: 0.3 }); noise({ delay: 0.4, from: 1200, to: 100, length: 0.5, volume: 0.2 }); },
+    storm: () => { noise({ from: 900, to: 60, length: 1.3, volume: 0.35 }); notes([392, 523, 659, 784, 1047], 0.13, { length: 0.4, volume: 0.12 }); },
+    big: () => { notes([523, 659, 784, 1047, 784, 1047, 1319, 1568], 0.11, { length: 0.35, volume: 0.13 }); noise({ from: 6000, to: 2000, length: 1.2, volume: 0.06, type: "highpass" }); },
+    coin: () => tone(1760, { length: 0.05, volume: 0.05, type: "square" }),
+  };
+
+  // ===== эффекты: искры и падающие звёзды на одном холсте, всплывающие суммы, тряска =====
+  const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const canvas = document.createElement("canvas");
+  canvas.className = "st-fx";
+  view.append(canvas);
+  const paintbrush = canvas.getContext("2d");
+  let sparks = [], frame = 0, last = 0;
+  function emit(list) {
+    if (calm) return;
+    sparks.push(...list);
+    if (sparks.length > 240) sparks.splice(0, sparks.length - 240); // потолок, чтобы не лагало
+    if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
+  }
+  function tick(now) {
+    const step = Math.min(now - last, 50) / 1000;
+    last = now;
+    if (canvas.width !== innerWidth || canvas.height !== innerHeight) { canvas.width = innerWidth; canvas.height = innerHeight; }
+    paintbrush.clearRect(0, 0, canvas.width, canvas.height);
+    paintbrush.lineCap = "round";
+    sparks = sparks.filter((p) => (p.life -= step) > 0);
+    for (const p of sparks) {
+      p.vy += p.gravity * step;
+      p.x += p.vx * step;
+      p.y += p.vy * step;
+      paintbrush.globalAlpha = Math.min(1, p.life * 2);
+      paintbrush.strokeStyle = p.color;
+      paintbrush.lineWidth = p.size;
+      paintbrush.beginPath();
+      paintbrush.moveTo(p.x, p.y);
+      paintbrush.lineTo(p.x - p.vx * p.tail, p.y - p.vy * p.tail); // хвост по направлению полёта
+      paintbrush.stroke();
+    }
+    frame = sparks.length && !view.hidden ? requestAnimationFrame(tick) : 0;
+    if (!frame) { sparks = []; paintbrush.clearRect(0, 0, canvas.width, canvas.height); }
+  }
+  const any = (list) => list[Math.floor(Math.random() * list.length)];
+  function burst(element, count = 7, power = 190) {
+    const box = element.getBoundingClientRect();
+    emit(Array.from({ length: count }, () => {
+      const angle = Math.random() * 7, force = power * (0.4 + Math.random());
+      return { x: box.left + box.width / 2, y: box.top + box.height / 2, vx: Math.cos(angle) * force, vy: Math.sin(angle) * force - 60,
+        gravity: 420, life: 0.4 + Math.random() * 0.4, size: 2 + Math.random() * 2.5, tail: 0.04, color: any(["#fff6d0", "#ffd666", "#ffb000", "#ffffff"]) };
+    }));
+  }
+  function meteors(count = 14) {
+    emit(Array.from({ length: count }, (_, i) => ({ x: Math.random() * innerWidth * 1.4, y: -40 - i * 55, vx: -260, vy: 620,
+      gravity: 0, life: 1.4 + i * 0.07, size: 1.5 + Math.random() * 2, tail: 0.13, color: any(["#ffd666", "#ffffff", "#ffc52e"]) })));
+  }
+  function restart(element, name) {
+    element.classList.remove(name);
+    void element.offsetWidth;
+    element.classList.add(name);
+  }
+  const shake = () => !calm && restart(gridBox, "shake");
+  function floating(text) {
+    const tag = document.createElement("div");
+    tag.className = "st-float";
+    tag.textContent = text;
+    tag.style.top = `${gridBox.offsetTop + gridBox.offsetHeight / 2}px`;
+    q(".st-body").append(tag);
+    setTimeout(() => tag.remove(), 900);
+  }
+  // большое поздравление только за настоящий крупный выигрыш
+  async function celebrate(win, times) {
+    const title = times >= 100 ? "ЗВЁЗДНЫЙ ВЫИГРЫШ" : times >= 30 ? "ОГРОМНЫЙ ВЫИГРЫШ" : "КРУПНЫЙ ВЫИГРЫШ";
+    const box = document.createElement("button");
+    box.className = "st-big";
+    box.innerHTML = `<span>${title}</span><b></b><small>нажми, чтобы продолжить</small>`;
+    view.append(box);
+    let closed = false;
+    const done = new Promise((resolve) => (box.onclick = () => { closed = true; resolve(); }));
+    SFX.big();
+    meteors(24);
+    const started = performance.now();
+    let coinAt = 0;
+    const count = (now) => {
+      const part = closed ? 1 : Math.min(1, (now - started) / 1400);
+      box.querySelector("b").textContent = `${Math.round(win * (1 - (1 - part) ** 3))} ⭐`;
+      if (part < 1) {
+        if (now - coinAt > 90) { coinAt = now; SFX.coin(); }
+        requestAnimationFrame(count);
+      } else burst(box.querySelector("b"), 40, 320);
+    };
+    requestAnimationFrame(count);
+    await Promise.race([done, sleep(3200)]);
+    closed = true;
+    box.remove();
   }
 
   // показываем готовый результат: осыпания по очереди
@@ -196,35 +349,62 @@ if (typeof document !== "undefined") (() => {
       }
       for (let i = 0; i < one.steps.length; i++) {
         const step = one.steps[i];
+        SFX.spin();
         draw(step.grid, i === 0);
+        SFX.land();
         await wait(520);
+        // только что упавшие кристаллы и вихри дают о себе знать
+        const fresh = [...gridBox.querySelectorAll(".cell.special.fall")];
+        if (fresh.some((box) => box.data.k === "M")) SFX.crystal();
+        if (fresh.some((box) => box.data.k === "S")) SFX.vortex();
+        fresh.forEach((box) => burst(box, 6, 110));
         if (!step.winners.length) continue;
         const gone = new Set(step.winners.map((w) => w.k));
         gridBox.querySelectorAll(".cell").forEach((box) => gone.has(box.data.k) && box.classList.add("win"));
         say(step.winners.map((w) => `${STORM.SYMBOLS[w.k][0]} × ${w.n}`).join("   ") + ` = ${Math.round(step.gain * value)} ⭐`);
+        SFX.win(i);
+        floating(`+${Math.round(step.gain * value)} ⭐`);
         await wait(650);
-        gridBox.querySelectorAll(".cell.win").forEach((box) => box.classList.add("gone"));
+        SFX.pop();
+        gridBox.querySelectorAll(".cell.win").forEach((box) => { burst(box); box.classList.add("gone"); });
         await wait(220);
       }
       if (one.times > 1) {
-        gridBox.querySelectorAll(".cell.special").forEach((box) => box.data.k === "M" && box.classList.add("boom"));
+        SFX.multiply();
+        gridBox.querySelectorAll(".cell.special").forEach((box) => {
+          if (box.data.k !== "M") return;
+          box.classList.add("boom");
+          burst(box, 18, 260);
+        });
         say(`Множитель ×${one.times}`, true);
-        await wait(800);
+        floating(`×${one.times}`);
+        await wait(450);
+        shake();
+        await wait(350);
       }
       if (one.scatterPay || (!one.free && one.bonus)) {
-        gridBox.querySelectorAll(".cell.special").forEach((box) => box.data.k === "S" && box.classList.add("boom"));
+        SFX.vortex();
+        gridBox.querySelectorAll(".cell.special").forEach((box) => {
+          if (box.data.k !== "S") return;
+          box.classList.add("boom");
+          burst(box, 16, 230);
+        });
       }
       shown += one.win;
       if (one.bonus) {
         say(`Начинается звездопад: ${STORM.FREE} бесплатных спинов`, true);
         view.classList.add("raging");
+        SFX.storm();
+        meteors(30);
+        restart(view, "flash");
+        shake();
         await wait(1400);
       }
       if (one.more) {
         say(`Ещё +${one.more} спинов`, true);
         await wait(900);
       }
-      if (one.free) await wait(250);
+      if (one.free) { if (Math.random() < 0.6) meteors(4); await wait(250); }
     }
   }
 
@@ -247,7 +427,8 @@ if (typeof document !== "undefined") (() => {
     pending = win;
     controls();
     say(buy ? "Звездопад куплен" : "…");
-    if (buy) view.classList.add("raging");
+    sound(); // браузер разрешает звук только сразу после нажатия
+    if (buy) { view.classList.add("raging"); SFX.storm(); meteors(30); restart(view, "flash"); }
     await show(result);
     coins += pending;
     pending = 0;
@@ -259,6 +440,7 @@ if (typeof document !== "undefined") (() => {
     if (result.capped) say(`Максимальный выигрыш: ${win} ⭐`, true);
     else if (win > price) say(`Выигрыш ${win} ⭐`, true);
     else say(win ? `Вернулось ${win} из ${price} ⭐` : "Пусто, небо спокойно");
+    if (win >= value * 10 && win > price && !view.hidden) await celebrate(win, win / value);
     busy = false;
     controls();
     if (auto) {
@@ -291,6 +473,7 @@ if (typeof document !== "undefined") (() => {
   act("double").onclick = () => { double = !double; controls(); };
   act("less").onclick = () => { bet--; rules(); controls(); };
   act("more").onclick = () => { bet++; rules(); controls(); };
+  act("sound").onclick = () => { setMuted(!muted); controls(); };
   act("speed").onclick = () => { speed = (speed + 1) % 3; controls(); };
   act("auto").onclick = () => {
     if (auto) auto = 0;
@@ -363,6 +546,18 @@ html body [data-art="storm"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='htt
 .st-bet b { font-size: 20px; }
 .st-spin { width: 76px; height: 76px; flex: none; border: 0; border-radius: 50%; background: linear-gradient(135deg, #ffce3f, #ffcd3b); box-shadow: 0 0 22px #ffce3f; }
 .st-spin svg { width: 36px; height: 36px; fill: none; stroke: #ffffff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.st-fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; }
+.st-float { position: absolute; left: 0; right: 0; z-index: 2; pointer-events: none; font: italic 900 34px system-ui; color: #ffe08a; text-shadow: 0 2px 0 #7a4b00, 0 0 16px #ffb000; animation: st-up .9s ease-out forwards; }
+@keyframes st-up { 0% { transform: scale(.5); opacity: 0; } 25% { transform: scale(1.2); opacity: 1; } 100% { transform: translateY(-70px); opacity: 0; } }
+.st-grid.shake { animation: st-shake .4s linear; }
+@keyframes st-shake { 20%, 60% { transform: translate(-6px, 2px); } 40%, 80% { transform: translate(6px, -2px); } }
+#storm.flash::after { content: ""; position: fixed; inset: 0; z-index: 5; pointer-events: none; background: #fff3c4; animation: st-blink .6s ease-out forwards; }
+@keyframes st-blink { from { opacity: .7; } to { opacity: 0; } }
+#storm .st-big { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border: 0; background: #000c; animation: st-in .35s cubic-bezier(.2, 1.6, .4, 1); }
+.st-big span { font: italic 900 28px system-ui; color: #fff; text-shadow: 0 0 18px #ffb000; }
+.st-big b { font-size: 52px; color: #ffd666; text-shadow: 0 3px 0 #7a4b00, 0 0 26px #ffb000; }
+.st-big small { color: #ffffff99; }
+@keyframes st-in { from { transform: scale(.6); opacity: 0; } }
 .st-net { min-height: 16px; margin: 4px 0; font-size: 12px; color: #d1bf87; }
 `;
   document.head.append(style);

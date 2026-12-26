@@ -13,7 +13,7 @@
     if (started) return;
     started = true;
     // по очереди: игре «Шторм» нужен уже загруженный app.js
-    ["app.js?v=68", "storm.js?v=68"].forEach((src) => {
+    ["app.js?v=68", "storm.js?v=70"].forEach((src) => {
       const script = document.createElement("script");
       script.src = src;
       script.async = false;
