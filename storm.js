@@ -249,14 +249,14 @@ if (typeof document !== "undefined") (() => {
   };
 
   // ===== эффекты: искры и падающие звёзды на одном холсте, всплывающие суммы, тряска =====
-  const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const calm = () => document.documentElement.classList.contains("no-anim");
   const canvas = document.createElement("canvas");
   canvas.className = "st-fx";
   view.append(canvas);
   const paintbrush = canvas.getContext("2d");
   let sparks = [], frame = 0, last = 0;
   function emit(list) {
-    if (calm) return;
+    if (calm()) return;
     sparks.push(...list);
     if (sparks.length > 240) sparks.splice(0, sparks.length - 240); // потолок, чтобы не лагало
     if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
@@ -301,7 +301,7 @@ if (typeof document !== "undefined") (() => {
     void element.offsetWidth;
     element.classList.add(name);
   }
-  const shake = () => !calm && restart(gridBox, "shake");
+  const shake = () => !calm() && restart(gridBox, "shake");
   function floating(text) {
     const tag = document.createElement("div");
     tag.className = "st-float";
@@ -421,6 +421,8 @@ if (typeof document !== "undefined") (() => {
     coins -= price;
     money.turnover += price;
     money.won += win;
+    statBet(4, price);
+    statWin(4, price, win);
     render();
     // выигрыш сохраняем сразу: если игру закроют во время анимации, он не пропадёт
     save("coins", coins + win);

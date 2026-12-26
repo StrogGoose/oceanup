@@ -1,6 +1,6 @@
 // Сохранение прогресса в Telegram CloudStorage
 (() => {
-  const keys = ["coins", "oceanup", "day", "calendar", "xp", "skins", "awards", "seen", "found", "money", "fishing", "pairs", "codes"];
+  const keys = ["coins", "oceanup", "day", "calendar", "xp", "awards", "seen", "found", "money", "fishing", "pairs", "codes", "stats30"];
   const app = window.Telegram?.WebApp;
   let started = false;
 
@@ -13,7 +13,7 @@
     if (started) return;
     started = true;
     // по очереди: игре «Шторм» нужен уже загруженный app.js
-    ["app.js?v=68", "storm.js?v=70"].forEach((src) => {
+    ["app.js?v=78", "storm.js?v=78"].forEach((src) => {
       const script = document.createElement("script");
       script.src = src;
       script.async = false;

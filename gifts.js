@@ -115,15 +115,15 @@
   // картинки из img/gifts заменяют рисунки для этих подарков
   const PHOTOS = { "💝": "heart", "🎁": "present", "🌹": "rose", "🎂": "cake", "💐": "bouquet", "🚀": "rocket",
     "🍾": "champagne", "🏆": "cup", "💍": "ring", "💎": "diamond", "🍀": "clover", "🎀": "bowtie", "🕯": "candle",
-    "🐈‍⬛": "cat", "🐸": "pepe", "💖": "locket", "🎅": "hat", "👜": "bag", "📅": "calendar" };
+    "🐈‍⬛": "cat", "🐸": "pepe", "💖": "locket", "🎅": "hat", "👜": "bag", "📅": "calendar", "📿": "nail", "🏅": "oscar", "🍡": "cane", "🏄": "surf", "🍦": "icecream", "🦩": "flamingo", "🧢": "cap", "⛑": "helmet", "🍑": "peach" };
   for (const [emoji, name] of Object.entries(PHOTOS)) {
-    const path = `img/gifts/${name}.webp?v=1`;
+    const path = `img/gifts/${name}.webp?v=2`;
     images[emoji] = { live: path, still: path };
   }
 
   // анимируем только то, что сейчас на экране: иначе телефон тормозит
   const watcher = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => {
-    const src = isIntersecting ? target.live : target.still;
+    const src = isIntersecting && !document.documentElement.classList.contains("no-anim") ? target.live : target.still;
     if (target.getAttribute("src") !== src) target.src = src;
   }), { rootMargin: "60px" });
   const picture = (set, className, still) => {
@@ -140,17 +140,22 @@
 
   // обложка кейса: лучи, главный объект и четыре приза из него
   function cover(card) {
-    const key = card.dataset.art;
-    const main = hero[key] ? setOf(hero[key]) : images[key];
+    const main = images[card.dataset.main] || images[card.dataset.art];
     if (!main || card.querySelector(".cover")) return;
     const box = document.createElement("div");
     box.className = "cover";
     const around = (card.dataset.side || "").split(",").filter((emoji) => images[emoji]);
-    box.append(picture(main, "c-hero", true), ...around.map((emoji, i) => picture(images[emoji], "c-side s" + i, true)));
+    box.append(...around.map((emoji, i) => picture(images[emoji], "c-side s" + i, true)), picture(main, "c-hero", true));
+    const top = Number(card.dataset.top);
+    if (top) {
+      const badge = document.createElement("i");
+      badge.textContent = "до ⭐ " + (top >= 10000 ? Math.round(top / 1000) + "K" : top);
+      box.append(badge);
+    }
     card.prepend(box);
   }
 
-  const PLACES = ".strip > span, .drop > .icon, .slot > .icon, .winIcon, .lane-prize, .cell > .icon";
+  const PLACES = ".strip > span, .drop > .icon, .slot > .icon, .winIcon, .lane-prize, .cell > .icon, .stat-gift";
   function dress(element) {
     // в длинной ленте картинки стоят на месте, чтобы телефон не тормозил
     // двигаются только выигрыш, центр ленты и слоты апгрейда: так не лагает
@@ -173,7 +178,7 @@
     if (change.type === "childList") return change.addedNodes.forEach(scan);
     // карточка встала по центру ленты: оживляем
     const item = change.target.matches(".strip > span.center") && change.target.firstElementChild;
-    if (item?.live) item.src = item.live;
+    if (item?.live && !document.documentElement.classList.contains("no-anim")) item.src = item.live;
   })).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
   scan(document.body);
 
@@ -185,21 +190,23 @@
 html body #chestList .banner { padding: 0 0 10px; gap: 0; }
 html body #chestList .banner::before, html body .chestArt::before { display: none; }
 html body #chestList .banner::after { z-index: 3; }
-.cover { position: relative; isolation: isolate; width: 100%; aspect-ratio: 1; overflow: hidden; flex: none; pointer-events: none; background: #1b170f; }
-.cover::before { content: ""; position: absolute; inset: -35%; z-index: -2;
-  background: radial-gradient(circle, var(--glow) 0, transparent 52%), repeating-conic-gradient(#ffffff17 0 7deg, transparent 7deg 24deg);
-  -webkit-mask: radial-gradient(circle, #000000 20%, transparent 62%); mask: radial-gradient(circle, #000000 20%, transparent 62%); }
+.cover { position: relative; isolation: isolate; width: 100%; aspect-ratio: 1; overflow: hidden; flex: none; pointer-events: none; }
+html body .cover, html body #chestList .banner .cover { background: radial-gradient(circle at 50% 42%, #ffffff38, transparent 46%), linear-gradient(165deg, var(--tone, #3b3a44), color-mix(in srgb, var(--tone, #3b3a44) 30%, #050403)) !important; }
+/* кольца позади главного подарка, как на подложке коллекционных подарков */
+html body .cover::before { content: ""; display: block !important; position: absolute; inset: 0; z-index: -1;
+  background: repeating-radial-gradient(circle at 50% 42%, transparent 0 17px, #ffffff14 17px 18px);
+  -webkit-mask: radial-gradient(circle at 50% 42%, #000 20%, transparent 70%); mask: radial-gradient(circle at 50% 42%, #000 20%, transparent 70%); }
 .cover img { position: absolute; }
-.cover .c-hero { width: 62%; left: 19%; top: 19%; }
-
-.cover .c-side { width: 27%; }
-.cover .s0 { left: 3%; top: 4%; transform: rotate(-12deg); }
-.cover .s1 { right: 3%; top: 4%; transform: rotate(12deg); }
-.cover .s2 { left: 3%; bottom: 6%; transform: rotate(8deg); }
-.cover .s3 { right: 3%; bottom: 6%; transform: rotate(-8deg); }
-[data-art] { --glow: #ffc52e66; --rim: #ffd666; }
-/* золотая полоска света, как в логотипе */
-.cover::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: 0; height: 2px; background: linear-gradient(90deg, transparent, #ffd666, #fff6d0, #ffd666, transparent); }
+.cover .c-hero { width: 68%; left: 16%; top: 14%; z-index: 2; }
+.cover .c-side { width: 31%; z-index: 1; }
+.cover .s0 { left: 1%; bottom: 9%; transform: rotate(-16deg); z-index: 3; }
+.cover .s1 { right: 1%; bottom: 9%; transform: rotate(14deg); z-index: 3; }
+.cover .s2 { right: 4%; top: 13%; transform: rotate(18deg); width: 24%; opacity: .85; }
+.cover i { position: absolute; top: 7px; left: 7px; z-index: 4; padding: 3px 8px; border-radius: 99px; background: #000000a6; color: #fff; font: 800 11px system-ui, sans-serif; }
+.cover::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; z-index: 4; }
+html:not(.no-anim) .cover .c-hero { animation: cover-float 3.6s ease-in-out infinite; }
+@keyframes cover-float { 50% { transform: translateY(-5px) rotate(-3deg); } }
+#chestList > .banner { content-visibility: auto; contain-intrinsic-size: auto 275px; }
 html body #chestList .banner > span:last-child { align-items: stretch; padding: 8px 10px 0; gap: 2px; text-align: left; }
 html body #chestList .banner small, html body #chestList .banner b { text-align: left; }
 html body #chestList .banner b { font-size: 12px; min-height: 2.5em; }
@@ -207,6 +214,7 @@ html body #chestList .banner em { align-self: flex-end; margin-top: 6px; padding
 
 /* последняя карточка на всю ширину: обложка пониже */
 html body #chestList .banner:last-child:nth-child(odd) .cover { aspect-ratio: 2 / 1.15; }
+html body #chestList .banner:last-child:nth-child(odd) .cover .c-hero { width: 36%; left: 32%; top: 10%; }
 html body #chestList .banner:last-child:nth-child(odd) .c-hero { width: 40%; left: 30%; top: 14%; }
 html body #chestList .banner:last-child:nth-child(odd) .c-side { width: 18%; }
 

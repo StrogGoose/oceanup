@@ -9,131 +9,145 @@ const today = new Date().toDateString();
 
 // ================= НАСТРОЙКА ПРИЗОВ И ШАНСОВ =================
 // value: цена подарка в ⭐. Обычные подарки стоят как в Telegram, коллекционные
-// посчитаны по минимальной цене перепродажи на 24.12.2026 (1 TON ≈ 48 ⭐).
+// посчитаны по минимальной цене продажи на 26.12.2026 (floorprice.is, 1 TON ≈ 48 ⭐).
 // Это игровые предметы, настоящие подарки Telegram они не выдают.
 const items = [
-  { name: "💝 Сердце", type: "", value: 15 },
-  { name: "🧸 Мишка", type: "", value: 15 },
-  { name: "🎁 Подарок", type: "", value: 25 },
-  { name: "🌹 Роза", type: "", value: 25 },
-  { name: "🎂 Торт", type: "rare", value: 50 },
-  { name: "💐 Букет", type: "rare", value: 50 },
-  { name: "🚀 Ракета", type: "rare", value: 50 },
-  { name: "🍾 Шампанское", type: "rare", value: 50 },
-  { name: "🏆 Кубок", type: "rare", value: 100 },
-  { name: "💍 Кольцо", type: "rare", value: 100 },
-  { name: "💎 Самоцвет", type: "rare", value: 100 },
-  { name: "🍬 Леденец", type: "epic", value: 340 },
-  { name: "🍀 Заколка-клевер", type: "epic", value: 340 },
-  { name: "🏮 Фонарь", type: "epic", value: 360 },
-  { name: "🎒 Рюкзак", type: "epic", value: 380 },
-  { name: "📅 Календарь", type: "epic", value: 380 },
-  { name: "🧙 Шляпа ведьмы", type: "epic", value: 440 },
-  { name: "🎅 Колпак", type: "epic", value: 480 },
-  { name: "🔔 Бубенцы", type: "epic", value: 540 },
-  { name: "🧿 Дурной глаз", type: "epic", value: 700 },
-  { name: "🎩 Цилиндр", type: "epic", value: 720 },
-  { name: "🌸 Сакура", type: "epic", value: 770 },
-  { name: "🔮 Хрустальный шар", type: "epic", value: 860 },
-  { name: "🧪 Зелье любви", type: "epic", value: 1100 },
-  { name: "💘 Амур", type: "epic", value: 1700 },
-  { name: "🥀 Вечная роза", type: "epic", value: 2100 },
-  { name: "💀 Электрочереп", type: "epic", value: 2200 },
-  { name: "💠 Перстень", type: "epic", value: 2500 },
-  { name: "🧞 Лампа джинна", type: "epic", value: 2700 },
-  { name: "⌚ Швейцарские часы", type: "epic", value: 3800 },
-  { name: "💋 Лягушка", type: "epic", value: 3900 },
-  { name: "👜 Мешок добычи", type: "legend", value: 9400 },
-  { name: "🐈‍⬛ Котик", type: "legend", value: 16400 },
-  { name: "🍑 Персик", type: "legend", value: 16600 },
-  { name: "🧢 Кепка Дурова", type: "legend", value: 26600 },
-  { name: "🐕 Пёс сопротивления", type: "legend", value: 33000 },
-  { name: "💖 Кулон-сердце", type: "legend", value: 79700 },
-  { name: "🐸 Плюшевый Пепе", type: "legend", value: 440600 },
-  // остальные коллекции: минимальные цены на Fragment 29.10.2026 (часть на 25.12.2026), 1 TON ≈ 48 ⭐
-  { name: "🧁 Капкейк", type: "epic", value: 240 },
-  { name: "🍭 Гипно-леденец", type: "epic", value: 240 },
-  { name: "🎃 Бешеная тыква", type: "epic", value: 1010 },
-  { name: "🐻‍❄️ Игрушечный мишка", type: "epic", value: 2330 },
-  { name: "🎮 Тамагочи", type: "epic", value: 240 },
-  { name: "🗝 Клавиша ввода", type: "epic", value: 380 },
-  { name: "🍓 Ягодный короб", type: "epic", value: 480 },
-  { name: "🐰 Желейный зайчик", type: "epic", value: 430 },
-  { name: "🕯 Свеча на ДР", type: "epic", value: 290 },
-  { name: "🧨 Большой год", type: "epic", value: 240 },
-  { name: "💞 Парные кольца", type: "epic", value: 2160 },
-  { name: "🎀 Бабочка", type: "epic", value: 340 },
-  { name: "🍡 Карамельная трость", type: "epic", value: 240 },
-  { name: "🔥 Холодное пламя", type: "epic", value: 340 },
-  { name: "🍪 Пряничное сердце", type: "epic", value: 290 },
-  { name: "💒 Кольцо с бриллиантом", type: "epic", value: 1730 },
-  { name: "🥚 Пасхальное яйцо", type: "epic", value: 240 },
-  { name: "🧹 Летающая метла", type: "epic", value: 670 },
-  { name: "🧦 Свежие носки", type: "epic", value: 290 },
-  { name: "🍦 Мороженое", type: "epic", value: 340 },
-  { name: "🍜 Рамен", type: "epic", value: 340 },
-  { name: "🔷 Ионный самоцвет", type: "epic", value: 4080 },
-  { name: "🃏 Колпак шута", type: "epic", value: 240 },
-  { name: "💗 Свеча любви", type: "epic", value: 580 },
-  { name: "🚗 Лоурайдер", type: "epic", value: 5040 },
-  { name: "⚗ Магическое зелье", type: "epic", value: 3600 },
-  { name: "🏅 Мини-Оскар", type: "epic", value: 3740 },
-  { name: "🌙 Лунный кулон", type: "epic", value: 340 },
-  { name: "📿 Браслет из гвоздя", type: "epic", value: 7150 },
-  { name: "😺 Неко-шлем", type: "epic", value: 2160 },
-  { name: "🧴 Флакон духов", type: "epic", value: 4130 },
-  { name: "🦩 Надувной круг", type: "epic", value: 240 },
-  { name: "📻 Проигрыватель", type: "epic", value: 620 },
-  { name: "🐍 Коробка со змеёй", type: "epic", value: 240 },
-  { name: "🔵 Снежный шар", type: "epic", value: 340 },
-  { name: "🧤 Варежки", type: "epic", value: 480 },
-  { name: "🍷 Пряное вино", type: "epic", value: 240 },
-  { name: "📓 Звёздный блокнот", type: "epic", value: 240 },
-  { name: "🏄 Сёрфборд", type: "epic", value: 380 },
-  { name: "🎄 Зимний венок", type: "epic", value: 290 },
-  { name: "🧱 Кирпич ремесленника", type: "epic", value: 4080 },
-  { name: "🌠 Астральный осколок", type: "epic", value: 7060 },
-  { name: "⛑ Геройский шлем", type: "legend", value: 9550 },
-  { name: "🕶 Очки Дурова", type: "legend", value: 10990 },
-  { name: "👠 Шпильки", type: "epic", value: 960 },
-  { name: "🍄 Шпионский мухомор", type: "epic", value: 340 },
-  { name: "🥇 Медаль победы", type: "epic", value: 290 },
-  { name: "🫀 Сердце в клетке", type: "epic", value: 860 },
-  { name: "🪆 Кукла вуду", type: "epic", value: 2060 },
-  { name: "🧺 Рождественский чулок", type: "epic", value: 240 },
+  { name: "💝 Love Heart", type: "", value: 15 },
+  { name: "🧸 Teddy Bear", type: "", value: 15 },
+  { name: "🎁 Gift Box", type: "", value: 25 },
+  { name: "🌹 Red Rose", type: "", value: 25 },
+  { name: "🎂 Birthday Cake", type: "rare", value: 50 },
+  { name: "💐 Bouquet of Flowers", type: "rare", value: 50 },
+  { name: "🚀 Rocket", type: "rare", value: 50 },
+  { name: "🍾 Champagne Bottle", type: "rare", value: 50 },
+  { name: "🏆 Trophy", type: "rare", value: 100 },
+  { name: "💍 Ring", type: "rare", value: 100 },
+  { name: "💎 Gem", type: "rare", value: 100 },
+  { name: "🍬 Lol Pop", type: "epic", value: 340 },
+  { name: "🍀 Clover Pin", type: "epic", value: 340 },
+  { name: "🏮 Lantern", type: "epic", value: 360 },
+  { name: "🎒 Swag Bag", type: "epic", value: 380 },
+  { name: "📅 Desk Calendar", type: "epic", value: 380 },
+  { name: "🧙 Witch Hat", type: "epic", value: 420 },
+  { name: "🎅 Santa Hat", type: "epic", value: 480 },
+  { name: "🔔 Jingle Bells", type: "epic", value: 620 },
+  { name: "🧿 Evil Eye", type: "epic", value: 650 },
+  { name: "🎩 Top Hat", type: "epic", value: 720 },
+  { name: "🌸 Sakura Flower", type: "epic", value: 730 },
+  { name: "🔮 Crystal Ball", type: "epic", value: 860 },
+  { name: "🧪 Love Potion", type: "epic", value: 1100 },
+  { name: "💘 Cupid Charm", type: "epic", value: 1660 },
+  { name: "🥀 Eternal Rose", type: "epic", value: 2130 },
+  { name: "💀 Electric Skull", type: "epic", value: 2050 },
+  { name: "💠 Signet Ring", type: "epic", value: 2500 },
+  { name: "🧞 Genie Lamp", type: "epic", value: 2570 },
+  { name: "⌚ Swiss Watch", type: "epic", value: 3790 },
+  { name: "💋 Kissed Frog", type: "epic", value: 4010 },
+  { name: "👜 Loot Bag", type: "legend", value: 8590 },
+  { name: "🐈‍⬛ Scared Cat", type: "legend", value: 15460 },
+  { name: "🍑 Precious Peach", type: "legend", value: 16600 },
+  { name: "🧢 Durov's Cap", type: "legend", value: 24430 },
+  { name: "🐕 Resistance Dog", type: "legend", value: 26440 },
+  { name: "💖 Heart Locket", type: "legend", value: 78860 },
+  { name: "🐸 Plush Pepe", type: "legend", value: 391630 },
+  // остальные коллекции
+  { name: "🧁 Whip Cupcake", type: "epic", value: 340 },
+  { name: "🍭 Hypno Lollipop", type: "epic", value: 340 },
+  { name: "🎃 Mad Pumpkin", type: "epic", value: 890 },
+  { name: "🐻‍❄️ Toy Bear", type: "epic", value: 2210 },
+  { name: "🎮 Tama Gadget", type: "epic", value: 340 },
+  { name: "🗝 Input Key", type: "epic", value: 430 },
+  { name: "🍓 Berry Box", type: "epic", value: 670 },
+  { name: "🐰 Jelly Bunny", type: "epic", value: 600 },
+  { name: "🕯 B-Day Candle", type: "epic", value: 340 },
+  { name: "🧨 Big Year", type: "epic", value: 340 },
+  { name: "💞 Bonded Ring", type: "epic", value: 2980 },
+  { name: "🎀 Bow Tie", type: "epic", value: 360 },
+  { name: "🍡 Candy Cane", type: "epic", value: 340 },
+  { name: "🔥 Chill Flame", type: "epic", value: 290 },
+  { name: "🍪 Cookie Heart", type: "epic", value: 340 },
+  { name: "💒 Diamond Ring", type: "epic", value: 2400 },
+  { name: "🥚 Easter Egg", type: "epic", value: 340 },
+  { name: "🧹 Flying Broom", type: "epic", value: 890 },
+  { name: "🧦 Fresh Socks", type: "epic", value: 340 },
+  { name: "🍦 Ice Cream", type: "epic", value: 340 },
+  { name: "🍜 Instant Ramen", type: "epic", value: 340 },
+  { name: "🔷 Ion Gem", type: "epic", value: 4900 },
+  { name: "🃏 Jester Hat", type: "epic", value: 340 },
+  { name: "💗 Love Candle", type: "epic", value: 860 },
+  { name: "🚗 Low Rider", type: "epic", value: 5040 },
+  { name: "⚗ Magic Potion", type: "epic", value: 4000 },
+  { name: "🏅 Mini Oscar", type: "epic", value: 4660 },
+  { name: "🌙 Moon Pendant", type: "epic", value: 480 },
+  { name: "📿 Nail Bracelet", type: "epic", value: 8330 },
+  { name: "😺 Neko Helmet", type: "epic", value: 2540 },
+  { name: "🧴 Perfume Bottle", type: "epic", value: 5040 },
+  { name: "🦩 Pool Float", type: "epic", value: 340 },
+  { name: "📻 Record Player", type: "epic", value: 960 },
+  { name: "🐍 Snake Box", type: "epic", value: 340 },
+  { name: "🔵 Snow Globe", type: "epic", value: 480 },
+  { name: "🧤 Snow Mittens", type: "epic", value: 550 },
+  { name: "🍷 Spiced Wine", type: "epic", value: 340 },
+  { name: "📓 Star Notepad", type: "epic", value: 340 },
+  { name: "🏄 Surge Board", type: "epic", value: 500 },
+  { name: "🎄 Winter Wreath", type: "epic", value: 340 },
+  { name: "🧱 Artisan Brick", type: "epic", value: 4650 },
+  { name: "🌠 Astral Shard", type: "epic", value: 8030 },
+  { name: "⛑ Heroic Helmet", type: "legend", value: 11020 },
+  { name: "🕶 Durov's Glasses", type: "legend", value: 11400 },
+  { name: "👠 Sky Stilettos", type: "epic", value: 1300 },
+  { name: "🍄 Spy Agaric", type: "epic", value: 480 },
+  { name: "🥇 Victory Medal", type: "epic", value: 340 },
+  { name: "🫀 Trapped Heart", type: "epic", value: 1200 },
+  { name: "🪆 Voodoo Doll", type: "epic", value: 3030 },
+  { name: "🧺 Xmas Stocking", type: "epic", value: 340 },
 ];
+// подарки переименованы на оригинальные названия: переносим уже выбитые
+const RENAMED = {"💝 Сердце": "💝 Love Heart", "🧸 Мишка": "🧸 Teddy Bear", "🎁 Подарок": "🎁 Gift Box", "🌹 Роза": "🌹 Red Rose", "🎂 Торт": "🎂 Birthday Cake", "💐 Букет": "💐 Bouquet of Flowers", "🚀 Ракета": "🚀 Rocket", "🍾 Шампанское": "🍾 Champagne Bottle", "🏆 Кубок": "🏆 Trophy", "💍 Кольцо": "💍 Ring", "💎 Самоцвет": "💎 Gem", "🍬 Леденец": "🍬 Lol Pop", "🍀 Заколка-клевер": "🍀 Clover Pin", "🏮 Фонарь": "🏮 Lantern", "🎒 Рюкзак": "🎒 Swag Bag", "📅 Календарь": "📅 Desk Calendar", "🧙 Шляпа ведьмы": "🧙 Witch Hat", "🎅 Колпак": "🎅 Santa Hat", "🔔 Бубенцы": "🔔 Jingle Bells", "🧿 Дурной глаз": "🧿 Evil Eye", "🎩 Цилиндр": "🎩 Top Hat", "🌸 Сакура": "🌸 Sakura Flower", "🔮 Хрустальный шар": "🔮 Crystal Ball", "🧪 Зелье любви": "🧪 Love Potion", "💘 Амур": "💘 Cupid Charm", "🥀 Вечная роза": "🥀 Eternal Rose", "💀 Электрочереп": "💀 Electric Skull", "💠 Перстень": "💠 Signet Ring", "🧞 Лампа джинна": "🧞 Genie Lamp", "⌚ Швейцарские часы": "⌚ Swiss Watch", "💋 Лягушка": "💋 Kissed Frog", "👜 Мешок добычи": "👜 Loot Bag", "🐈‍⬛ Котик": "🐈‍⬛ Scared Cat", "🍑 Персик": "🍑 Precious Peach", "🧢 Кепка Дурова": "🧢 Durov's Cap", "🐕 Пёс сопротивления": "🐕 Resistance Dog", "💖 Кулон-сердце": "💖 Heart Locket", "🐸 Плюшевый Пепе": "🐸 Plush Pepe", "🧁 Капкейк": "🧁 Whip Cupcake", "🍭 Гипно-леденец": "🍭 Hypno Lollipop", "🎃 Бешеная тыква": "🎃 Mad Pumpkin", "🐻‍❄️ Игрушечный мишка": "🐻‍❄️ Toy Bear", "🎮 Тамагочи": "🎮 Tama Gadget", "🗝 Клавиша ввода": "🗝 Input Key", "🍓 Ягодный короб": "🍓 Berry Box", "🐰 Желейный зайчик": "🐰 Jelly Bunny", "🕯 Свеча на ДР": "🕯 B-Day Candle", "🧨 Большой год": "🧨 Big Year", "💞 Парные кольца": "💞 Bonded Ring", "🎀 Бабочка": "🎀 Bow Tie", "🍡 Карамельная трость": "🍡 Candy Cane", "🔥 Холодное пламя": "🔥 Chill Flame", "🍪 Пряничное сердце": "🍪 Cookie Heart", "💒 Кольцо с бриллиантом": "💒 Diamond Ring", "🥚 Пасхальное яйцо": "🥚 Easter Egg", "🧹 Летающая метла": "🧹 Flying Broom", "🧦 Свежие носки": "🧦 Fresh Socks", "🍦 Мороженое": "🍦 Ice Cream", "🍜 Рамен": "🍜 Instant Ramen", "🔷 Ионный самоцвет": "🔷 Ion Gem", "🃏 Колпак шута": "🃏 Jester Hat", "💗 Свеча любви": "💗 Love Candle", "🚗 Лоурайдер": "🚗 Low Rider", "⚗ Магическое зелье": "⚗ Magic Potion", "🏅 Мини-Оскар": "🏅 Mini Oscar", "🌙 Лунный кулон": "🌙 Moon Pendant", "📿 Браслет из гвоздя": "📿 Nail Bracelet", "😺 Неко-шлем": "😺 Neko Helmet", "🧴 Флакон духов": "🧴 Perfume Bottle", "🦩 Надувной круг": "🦩 Pool Float", "📻 Проигрыватель": "📻 Record Player", "🐍 Коробка со змеёй": "🐍 Snake Box", "🔵 Снежный шар": "🔵 Snow Globe", "🧤 Варежки": "🧤 Snow Mittens", "🍷 Пряное вино": "🍷 Spiced Wine", "📓 Звёздный блокнот": "📓 Star Notepad", "🏄 Сёрфборд": "🏄 Surge Board", "🎄 Зимний венок": "🎄 Winter Wreath", "🧱 Кирпич ремесленника": "🧱 Artisan Brick", "🌠 Астральный осколок": "🌠 Astral Shard", "⛑ Геройский шлем": "⛑ Heroic Helmet", "🕶 Очки Дурова": "🕶 Durov's Glasses", "👠 Шпильки": "👠 Sky Stilettos", "🍄 Шпионский мухомор": "🍄 Spy Agaric", "🥇 Медаль победы": "🥇 Victory Medal", "🫀 Сердце в клетке": "🫀 Trapped Heart", "🪆 Кукла вуду": "🪆 Voodoo Doll", "🧺 Рождественский чулок": "🧺 Xmas Stocking"};
+(() => {
+  const owned = load("oceanup", {});
+  const found = load("found", null);
+  const stale = Object.keys(owned).filter((name) => RENAMED[name]);
+  stale.forEach((name) => {
+    owned[RENAMED[name]] = (owned[RENAMED[name]] || 0) + owned[name];
+    delete owned[name];
+  });
+  if (stale.length) save("oceanup", owned);
+  if (found?.some((name) => RENAMED[name])) save("found", [...new Set(found.map((name) => RENAMED[name] || name))]);
+})();
+
 const SELL_PART = 0.85; // за продажу дают 85% цены, как при обмене подарка в Telegram
 const sellValue = (item) => Math.floor(item.value * SELL_PART);
 
 // шансы считаются сами: сундук в среднем возвращает PAYBACK от своей цены,
 // из этого STARS_PART приходится на звёзды, остальное делится между подарками
-const PAYBACK = 0.66;
-const STARS_PART = 0.3;
+const PAYBACK = 0.92;
+const STARS_PART = 0.35;
 
 // собираем содержимое сундука по эмодзи
 const pool = (...icons) => items.filter((i) => icons.includes(i.name.split(" ")[0]));
 
 const chests = [
-  { key: "💝", side: "🧸,🎁,🌹,🎂", icon: "🪸", name: "Старт", title: "МИЛЫЙ СЮРПРИЗ", hook: "⚡ Лёгкий старт", price: 10, pool: pool("💝", "🧸", "🎁", "🌹") },
-  { key: "gift", side: "🧸,🎂,🚀,🍾", icon: "🎄", name: "Новогодний", title: "ПОД ЁЛКОЙ", hook: "🔥 Новогодний хит", price: 30, pool: pool("🧸", "🎂", "💐", "🚀", "🍾", "🏆") },
-  { key: "💎", side: "🍬,🍀,🎅,🏆", icon: "🌑", name: "Космос", title: "ЗВЁЗДНЫЙ ЧАС", hook: "🚀 А вдруг повезёт?", price: 100, pool: pool("💐", "🏆", "💍", "💎", "🍬", "🍀", "🏮", "🎒", "📅", "🧙", "🎅") },
-  { key: "🔮", side: "💀,🧞,🎩,💎", icon: "⚓", name: "Тайник", title: "ОХОТА ЗА РЕДКОСТЯМИ", hook: "👑 Коллекционные", price: 500, pool: pool("💎", "🎅", "🔔", "🧿", "🎩", "🌸", "🔮", "🧪", "💘", "🥀", "💀", "💠", "🧞") },
-  { key: "crown", side: "🐸,🐕,🧢,💖", icon: "👑", name: "Сокровищница", title: "СОКРОВИЩНИЦА", hook: "💎 Самое дорогое", price: 2500, pool: pool("🧪", "🥀", "⌚", "💋", "👜", "🐈‍⬛", "🍑", "🧢", "🐕", "💖", "🐸") },
-  { key: "🧁", side: "💐,🍭,🍡,🍦", name: "СЛАДКАЯ ЛАВКА", title: "СЛАДКАЯ ЛАВКА", hook: "🍭 Вкусный старт", price: 50, pool: pool("🎁", "🎂", "💐", "🧁", "🍭", "🍡", "🍦") },
-  { key: "🦩", side: "🍾,🏆,🍦,🏄", name: "ЛЕТНИЙ БРИЗ", title: "ЛЕТНИЙ БРИЗ", hook: "🏖 Жаркий", price: 75, pool: pool("🚀", "🍾", "🏆", "🦩", "🍦", "🏄") },
-  { key: "🕯", side: "💎,🧨,🎀,🍪", name: "ПРАЗДНИЧНЫЙ", title: "ПРАЗДНИЧНЫЙ", hook: "🎂 С днюхой", price: 150, pool: pool("🏆", "💎", "🕯", "🧨", "🎀", "🍪") },
-  { key: "🔵", side: "🧤,🎄,🧺,🍷", name: "СНЕЖНЫЙ ВЕЧЕР", title: "СНЕЖНЫЙ ВЕЧЕР", hook: "❄️ Зимний", price: 200, pool: pool("💍", "🔵", "🧤", "🎄", "🧺", "🍷") },
-  { key: "🎃", side: "🧹,🍄,🧙,🪆", name: "НОЧЬ ПРИЗРАКОВ", title: "НОЧЬ ПРИЗРАКОВ", hook: "🎃 Жутко весело", price: 250, pool: pool("💎", "🎃", "🧹", "🍄", "🧙", "🪆") },
-  { key: "🐰", side: "🧁,🍓,🍪,🧦", name: "ЛАВКА МИЛОТЫ", title: "ЛАВКА МИЛОТЫ", hook: "🐰 Милахи", price: 350, pool: pool("🏆", "🐰", "🐻‍❄️", "🧁", "🍓", "🍪", "🧦") },
-  { key: "📻", side: "🗝,📓,🌙,🎒", name: "РЕТРО", title: "РЕТРО", hook: "🎵 Ностальгия", price: 600, pool: pool("📻", "🎮", "🗝", "📓", "🌙", "🎒") },
-  { key: "💗", side: "💞,💒,💘,🧪", name: "ЛЮБОВЬ", title: "ЛЮБОВЬ", hook: "💘 Для двоих", price: 900, pool: pool("💗", "🫀", "💞", "💒", "💘", "🧪") },
-  { key: "🔷", side: "💞,🌙,💠,🧴", name: "ДРАГОЦЕННОСТИ", title: "ДРАГОЦЕННОСТИ", hook: "💍 Блеск", price: 1200, pool: pool("💒", "💞", "🌙", "💠", "🔷", "🧴") },
-  { key: "⚗", side: "🔮,🧞,🌠,🍜", name: "АЛХИМИЯ", title: "АЛХИМИЯ", hook: "⚗️ Опыты", price: 1500, pool: pool("⚗", "🧪", "🔮", "🧞", "🌠", "🍜") },
-  { key: "👠", side: "🎩,🧴,😺,🕶", name: "СТИЛЬ", title: "СТИЛЬ", hook: "🕶 На стиле", price: 2000, pool: pool("👠", "🎀", "🎩", "🧴", "😺", "🕶") },
-  { key: "🚗", side: "🧱,😺,📿,👜", name: "УЛИЦЫ", title: "УЛИЦЫ", hook: "🚗 Дерзкий", price: 3000, pool: pool("🚗", "🧱", "⛑", "😺", "📿", "👜") },
-  { key: "🏅", side: "⛑,🌠,👜,⌚", name: "СЛАВА", title: "СЛАВА", hook: "🏅 Победитель", price: 4000, pool: pool("🍑", "🏅", "⛑", "🌠", "👜", "⌚") },
-  { key: "🌠", side: "🕶,📿,🐈‍⬛,🍑", name: "АРТЕФАКТЫ", title: "АРТЕФАКТЫ", hook: "🌠 Редчайшее", price: 5000, pool: pool("🌠", "⛑", "🕶", "📿", "🐈‍⬛", "🍑") },
-  { key: "🕶", side: "🧢,🐕,💖,🐸", name: "ЭЛИТА", title: "ЭЛИТА", hook: "👑 Для смелых", price: 10000, pool: pool("🕶", "👜", "🧢", "🐕", "💖", "🐸") },
+  { key: "💝", main: "💝", color: "#c2306b", side: "🎁,🌹,🎂", icon: "🪸", name: "Старт", title: "МИЛЫЙ СЮРПРИЗ", hook: "⚡ Лёгкий старт", price: 10, pool: pool("💝", "🧸", "🎁", "🌹", "🎂") },
+  { key: "gift", main: "🎅", color: "#1f7a4d", side: "🍡,🍾,🎂", icon: "🎄", name: "Новогодний", title: "ПОД ЁЛКОЙ", hook: "🔥 Новогодний хит", price: 30, pool: pool("🧸", "🎂", "💐", "🚀", "🍾", "🏆", "🎅", "🍡") },
+  { key: "💎", main: "🚀", color: "#2b4bbd", side: "💎,🍀,🏆", icon: "🌑", name: "Космос", title: "ЗВЁЗДНЫЙ ЧАС", hook: "🚀 А вдруг повезёт?", price: 100, pool: pool("💐", "🏆", "💍", "💎", "🚀", "🍀", "🎅", "📅") },
+  { key: "🔮", main: "🍀", color: "#3b2f8f", side: "🎅,💎,🎀", icon: "⚓", name: "Тайник", title: "ОХОТА ЗА РЕДКОСТЯМИ", hook: "👑 Коллекционные", price: 500, pool: pool("💎", "🎅", "🔔", "🧿", "🎩", "🌸", "🔮", "🧪", "💘", "🥀", "💀", "💠", "🧞", "🍀", "🎀") },
+  { key: "crown", main: "🐸", color: "#2e6b2e", side: "💖,🧢,👜", icon: "👑", name: "Сокровищница", title: "СОКРОВИЩНИЦА", hook: "💎 Самое дорогое", price: 2500, pool: pool("🧪", "🥀", "⌚", "💋", "👜", "🐈‍⬛", "🍑", "🧢", "🐕", "💖", "🐸") },
+  { key: "🧁", main: "🍦", color: "#8a4bd1", side: "🎂,🍡,💐", name: "СЛАДКАЯ ЛАВКА", title: "СЛАДКАЯ ЛАВКА", hook: "🍭 Вкусный старт", price: 50, pool: pool("🎁", "🎂", "💐", "🧁", "🍭", "🍡", "🍦") },
+  { key: "🦩", main: "🦩", color: "#0f8fa8", side: "🏄,🍦,🍾", name: "ЛЕТНИЙ БРИЗ", title: "ЛЕТНИЙ БРИЗ", hook: "🏖 Жаркий", price: 75, pool: pool("🚀", "🍾", "🏆", "🦩", "🍦", "🏄") },
+  { key: "🕯", main: "🎂", color: "#b8452f", side: "🕯,🎀,📅", name: "ПРАЗДНИЧНЫЙ", title: "ПРАЗДНИЧНЫЙ", hook: "🎂 С днюхой", price: 150, pool: pool("🎂", "🏆", "💎", "🕯", "🧨", "🎀", "🍪", "📅") },
+  { key: "🔵", main: "🎅", color: "#2f6f9f", side: "💍,🍾,🏆", name: "СНЕЖНЫЙ ВЕЧЕР", title: "СНЕЖНЫЙ ВЕЧЕР", hook: "❄️ Зимний", price: 200, pool: pool("🍾", "🏆", "💍", "🔵", "🧤", "🎄", "🧺", "🍷", "🎅") },
+  { key: "🎃", main: "🐈‍⬛", color: "#5b2a86", side: "💎,🏆,💍", name: "НОЧЬ ПРИЗРАКОВ", title: "НОЧЬ ПРИЗРАКОВ", hook: "🎃 Жутко весело", price: 250, pool: pool("💎", "💍", "🏆", "🎃", "🧹", "🍄", "🧙", "🪆", "🐈‍⬛") },
+  { key: "🐰", main: "💖", color: "#d0508a", side: "🦩,🍦,🧢", name: "ЛАВКА МИЛОТЫ", title: "ЛАВКА МИЛОТЫ", hook: "🐰 Милахи", price: 350, pool: pool("🐰", "🐻‍❄️", "🧁", "🍓", "🍪", "🧦", "🦩", "🍦", "💖", "🧢") },
+  { key: "📻", main: "📅", color: "#a2571f", side: "🎀,🕯,🍀", name: "РЕТРО", title: "РЕТРО", hook: "🎵 Ностальгия", price: 600, pool: pool("📻", "🗝", "🌙", "📅", "🎀", "🕯", "🍀", "🔮", "🎩", "🧪", "💘") },
+  { key: "💗", main: "💖", color: "#a81f4e", side: "🕯,🎀", name: "ЛЮБОВЬ", title: "ЛЮБОВЬ", hook: "💘 Для двоих", price: 900, pool: pool("💗", "🫀", "💞", "💒", "💘", "🧪", "🎀", "🕯", "💖") },
+  { key: "🔷", main: "📿", color: "#176d6a", side: "🏅,🧢", name: "ДРАГОЦЕННОСТИ", title: "ДРАГОЦЕННОСТИ", hook: "💍 Блеск", price: 1200, pool: pool("💒", "💞", "🌙", "💠", "🔷", "🧴", "📿", "🏅", "🧢", "💗") },
+  { key: "⚗", main: "🍑", color: "#3f7a2a", side: "📿,🏅,🕯", name: "АЛХИМИЯ", title: "АЛХИМИЯ", hook: "⚗️ Опыты", price: 1500, pool: pool("⚗", "🧪", "🔮", "🧞", "🌠", "🍑", "💀", "🥀", "📿", "🏅", "🕯") },
+  { key: "👠", main: "🧢", color: "#7a1f5c", side: "📿,🏅", name: "СТИЛЬ", title: "СТИЛЬ", hook: "🕶 На стиле", price: 2000, pool: pool("👠", "🧴", "😺", "🕶", "🧢", "📿", "🏅", "🎩") },
+  { key: "🚗", main: "⛑", color: "#8f2d22", side: "👜,📿,🧢", name: "УЛИЦЫ", title: "УЛИЦЫ", hook: "🚗 Дерзкий", price: 3000, pool: pool("🚗", "🧱", "⛑", "😺", "📿", "👜", "🧢") },
+  { key: "🏅", main: "🏅", color: "#1e3f73", side: "👜,⛑,🍑", name: "СЛАВА", title: "СЛАВА", hook: "🏅 Победитель", price: 4000, pool: pool("🍑", "🏅", "⛑", "🌠", "👜", "⌚") },
+  { key: "🌠", main: "🐈‍⬛", color: "#44307a", side: "📿,⛑,🍑", name: "АРТЕФАКТЫ", title: "АРТЕФАКТЫ", hook: "🌠 Редчайшее", price: 5000, pool: pool("🌠", "⛑", "🕶", "📿", "🐈‍⬛", "🍑", "👜") },
+  { key: "🕶", main: "💖", color: "#202a44", side: "🐸,🧢,👜", name: "ЭЛИТА", title: "ЭЛИТА", hook: "👑 Для смелых", price: 10000, pool: pool("🕶", "👜", "🧢", "🐕", "💖", "🐸") },
 ];
 
 function prepare(chest) {
@@ -187,7 +201,9 @@ function pick(pool) {
 }
 
 const escape = (text) => String(text).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-const tint = (chest) => (/^#[0-9a-f]{6}$/i.test(chest.color) ? `--glow:${chest.color}aa;--rim:${chest.color}` : "");
+const tint = (chest) => (/^#[0-9a-f]{6}$/i.test(chest.color) ? `--tone:${chest.color}` : "");
+// самый дорогой подарок кейса: показываем на обложке
+const topPrize = (chest) => Math.max(...chest.pool.map((i) => i.value ?? 0));
 
 function add(amount) {
   coins += amount;
@@ -293,7 +309,7 @@ function showChest(chest) {
     <div class="chestHead">
       <button id="back">‹ Назад</button>
     </div>
-    <div class="banner chestArt" data-art="${chest.key}" data-side="${chest.side}" style="${tint(chest)}"><span><small>${escape(chest.hook)}</small><b>${escape(chest.title)}</b></span></div>
+    <div class="banner chestArt" data-art="${chest.key}" data-main="${chest.main}" data-top="${topPrize(chest)}" data-side="${chest.side}" style="${tint(chest)}"><span><small>${escape(chest.hook)}</small><b>${escape(chest.title)}</b></span></div>
     <div class="machine">
       <div id="lanes"></div>
       <p id="result"></p>
@@ -370,6 +386,10 @@ function spin(chest) {
   const stars = wins.reduce((sum, w) => sum + (w.type === "stars" ? w.value : 0), 0);
   gifts.forEach(gain);
   money.turnover += chest.price * count;
+  wins.forEach((w) => {
+    statBet(0, chest.price);
+    statWin(0, chest.price, w.value, w.type === "stars" ? null : w);
+  });
   money.won += wins.reduce((sum, w) => sum + w.value, 0);
   day.opened += count;
   xp += count;
@@ -426,9 +446,64 @@ if (user?.photo_url) {
   $("meAvatar").src = user.photo_url;
 }
 
-const moneyBox = document.createElement("div");
-moneyBox.className = "money";
-$("stats").after(moneyBox);
+// ================= МОЯ СТАТИСТИКА ЗА 30 ДНЕЙ =================
+// день: [оборот, раундов, выигрышей, раундов по играм, лучший выигрыш [сумма, ставка, игра, подарок]]
+const GAMES = [["Сундуки", "🎁"], ["Апгрейд", "💎"], ["Звёздные мины", "💣"], ["Звёздный путь", "🚀"], ["Звездопад", "🌠"]];
+const history30 = load("stats30", {});
+const todayStats = () => {
+  const now = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+  Object.keys(history30).forEach((d) => d <= now - 30 && delete history30[d]);
+  return (history30[now] ??= [0, 0, 0, [0, 0, 0, 0, 0], null]);
+};
+function statBet(game, bet) {
+  const d = todayStats();
+  d[0] += bet;
+  d[1]++;
+  d[3][game]++;
+  save("stats30", history30);
+}
+// выигрышем считаем только раунд, где получено больше, чем поставлено
+function statWin(game, bet, won, gift) {
+  if (!(won > bet)) return;
+  const d = todayStats();
+  d[2]++;
+  if (!d[4] || won > d[4][0]) d[4] = [won, bet, game, gift ? gift.name : ""];
+  save("stats30", history30);
+}
+const statBox = document.createElement("div");
+statBox.className = "mystats";
+$("stats").after(statBox);
+function renderStats() {
+  todayStats();
+  const days = Object.values(history30);
+  const sum = (n) => days.reduce((total, d) => total + d[n], 0);
+  const rounds = sum(1);
+  const byGame = GAMES.map((_, g) => days.reduce((total, d) => total + d[3][g], 0));
+  const favorite = byGame.indexOf(Math.max(...byGame));
+  const best = days.map((d) => d[4]).filter(Boolean).sort((a, b) => b[0] - a[0])[0];
+  let top = `<div class="best empty"><span>Лучший выигрыш</span><em>Пока пусто. Открой сундук или сыграй</em></div>`;
+  if (best) {
+    const [won, bet, game, gift] = best;
+    top = `<div class="best"><span class="stat-gift">${gift ? gift.split(" ")[0] : "⭐"}</span>
+      <div><span>Лучший выигрыш</span><b>⭐ ${won}</b>
+      <p><i>×${(won / bet).toFixed(2)}</i> ${gift ? gift.split(" ").slice(1).join(" ") : GAMES[game][0]}</p></div></div>`;
+  }
+  statBox.innerHTML = `<div class="head"><h3>Моя статистика</h3><small>за 30 дней</small></div>${top}
+    <div class="tiles">
+      <div><span>Оборот</span><b>⭐ ${sum(0)}</b></div>
+      <div><span>Раундов</span><b>${rounds}</b></div>
+      <div><span>Выигрышей</span><b>${sum(2)}</b><small>${rounds ? Math.round((sum(2) / rounds) * 100) : 0}% раундов</small></div>
+      <div><span>Любимая игра</span><b class="game">${rounds ? `${GAMES[favorite][1]} ${GAMES[favorite][0]}` : "пока нет"}</b><small>${rounds ? Math.round((byGame[favorite] / rounds) * 100) + "% раундов" : ""}</small></div>
+    </div>`;
+}
+
+const fairBox = document.createElement("details");
+fairBox.className = "fair";
+fairBox.innerHTML = `<summary>🛡 Честная игра</summary>
+  <p>Шанс каждого приза написан внутри сундука, шанс апгрейда показан до нажатия.</p>
+  <p>Сундук в среднем возвращает ${Math.round(PAYBACK * 100)}% цены, поэтому на длинной дистанции звёзды убывают.</p>
+  <p>Результат выбирается случайно на твоём устройстве. Звёзды игровые: их нельзя купить или вывести.</p>`;
+$("profile").append(fairBox);
 
 function renderProfile() {
   $("headLevel").textContent = Math.floor(xp / 5) + 1;
@@ -444,53 +519,9 @@ function renderProfile() {
     .map(([label, value, art]) => `<div class="stat" style="background-image:url(img/stat-${art}.webp)">
       <span>${label}</span><b class="${String(value).length > 5 ? "long" : ""}">${value}</b></div>`)
     .join("");
-  moneyBox.innerHTML = `<div><span>Оборот звёзд</span><b>⭐ ${money.turnover}</b></div>
-    <div><span>Выиграно</span><b>⭐ ${money.won}</b></div>`;
+  renderStats();
 }
 
-// магазин оформления
-const shop = {
-  bg: [
-    { id: "sea", icon: "⚫", name: "Оникс", price: 0, value: "#030303" },
-    { id: "sunset", icon: "🌅", name: "Графит", price: 100, value: "linear-gradient(#161512, #040403)" },
-    { id: "abyss", icon: "🌌", name: "Космос", price: 250, value: "linear-gradient(#18150e, #030302)" },
-  ],
-  frame: [
-    { id: "blue", icon: "🔵", name: "Сияние", price: 0, value: "#ffd75a" },
-    { id: "coral", icon: "🔴", name: "Закат", price: 80, value: "#ff7a59" },
-    { id: "gold", icon: "🟡", name: "Золото", price: 300, value: "#ffd166" },
-  ],
-};
-const skins = load("skins", { owned: ["sea", "blue"], bg: "sea", frame: "blue" });
-
-function renderShop() {
-  save("skins", skins);
-  const current = (type) => shop[type].find((s) => s.id === skins[type]) ?? shop[type][0];
-  document.documentElement.style.setProperty("--bg", current("bg").value);
-  $("avatar").style.borderColor = $("avatarStub").style.borderColor = $("me").style.borderColor = current("frame").value;
-
-  for (const type of ["bg", "frame"]) {
-    $(type === "bg" ? "shopBg" : "shopFrame").replaceChildren(...shop[type].map((skin) => {
-      const button = document.createElement("button");
-      const have = skins.owned.includes(skin.id);
-      const active = skins[type] === skin.id;
-      button.className = "card" + (active ? " legend" : "");
-      button.disabled = !have && coins < skin.price;
-      button.innerHTML = `<span class="icon">${skin.icon}</span>${skin.name}<br>` +
-        (active ? "✓ Выбрано" : have ? "Выбрать" : `⭐ ${skin.price}`);
-      button.onclick = () => {
-        if (!have) {
-          if (!confirm(`Купить «${skin.name}» за ${currency === "rub" ? `${inRub(skin.price)} ₽` : `${skin.price} звёзд`}?`)) return;
-          coins -= skin.price;
-          skins.owned.push(skin.id);
-        }
-        skins[type] = skin.id;
-        render();
-      };
-      return button;
-    }));
-  }
-}
 
 // достижения: награда выдаётся один раз
 const awards = load("awards", []);
@@ -598,7 +629,6 @@ function render() {
   save("found", found);
   save("money", money);
   renderProfile();
-  renderShop();
   renderAwards();
   levelText.textContent = `🏅 Уровень ${Math.floor(xp / 5) + 1} · до следующего сундуков: ${5 - (xp % 5)}`;
   $("chestList").replaceChildren(...[...chests].sort((a, b) => a.price - b.price).map((chest) => {
@@ -606,6 +636,8 @@ function render() {
     card.className = "banner";
     card.dataset.art = chest.key;
     card.dataset.side = chest.side;
+    card.dataset.main = chest.main;
+    card.dataset.top = topPrize(chest);
     card.style.cssText = tint(chest);
     card.innerHTML = `<span><small>${escape(chest.hook)}</small><b>${escape(chest.title)}</b><em>⭐ ${chest.price}</em></span>`;
     card.onclick = () => showChest(chest);
@@ -902,7 +934,7 @@ let round = null;
 
 // множитель растёт с каждой открытой клеткой и тем быстрее, чем больше мин
 function multiplier(bombs, opened) {
-  let value = 0.95;
+  let value = 0.97;
   for (let i = 0; i < opened; i++) value *= (CELLS - i) / (CELLS - bombs - i);
   return opened ? value : 1;
 }
@@ -974,6 +1006,7 @@ function openCell(cell, index) {
 function cashOut() {
   const win = prize();
   money.won += win;
+  statWin(2, round.bet, win);
   add(win);
   finishRound(`Забрано ${win} ⭐`);
 }
@@ -988,6 +1021,7 @@ function startRound() {
   while (mines.size < bombs) mines.add(Math.floor(Math.random() * CELLS));
   round = { bet, bombs, mines, opened: 0 };
   money.turnover += bet;
+  statBet(2, bet);
   add(-bet);
   drawField();
   updateMines();
@@ -1013,7 +1047,7 @@ el("#field").querySelectorAll(".cell").forEach((cell) => (cell.disabled = true))
 updateMines();
 
 // мини-игра «Через течение»: шагай дальше или забирай
-const ROAD_EDGE = 0.93; // перевес игры: чем меньше, тем скромнее выплаты
+const ROAD_EDGE = 0.97; // перевес игры: чем меньше, тем скромнее выплаты
 // safe: шанс пережить шаг; steps: сколько полос; max: самая большая ставка
 const ROADS = [
   { name: "Лёгкая", safe: 0.92, steps: 10, max: 100 },
@@ -1185,6 +1219,7 @@ function takeRoad() {
   const { gift, stars } = roadPrize(win);
   if (gift) gain(gift);
   money.won += win;
+  statWin(3, run.bet, win, gift);
   add(stars);
   hero.classList.add("happy");
   endRun(gift ? `Твой приз: ${gift.name} и ${stars} ⭐` : `Забрано ${stars} ⭐`);
@@ -1199,6 +1234,7 @@ function stepRoad() {
     buildRoad();
     run = { bet, step: 0 };
     money.turnover += bet;
+    statBet(3, bet);
     add(-bet);
     updateRoad();
     // показываем поле вместе с кнопками
@@ -1406,7 +1442,7 @@ function showWin(chest, gifts, stars) {
 }
 
 // ===== АПГРЕЙД ПОДАРКОВ =====
-const UP_EDGE = 0.9; // шанс = 90% от (цена твоего подарка / цена цели)
+const UP_EDGE = 0.95; // шанс = 95% от (цена твоего подарка / цена цели)
 const UP_MAX = 0.75; // но не больше 75%
 const upPage = document.createElement("div");
 upPage.id = "upgrade";
@@ -1563,9 +1599,11 @@ function runUpgrade() {
   const to = target;
   owned[from.name]--;
   money.turnover += from.value;
+  statBet(1, from.value);
   if (win) {
     gain(to);
     money.won += to.value;
+    statWin(1, from.value, to.value, to);
   }
   render();
 
@@ -1655,7 +1693,22 @@ redeemBox.className = "redeem";
 redeemBox.innerHTML = `<b>🎟 Промокод</b>
   <input type="text" maxlength="32" placeholder="Введи промокод" autocomplete="off" autocapitalize="characters">
   <button class="btn">Активировать</button><p></p>`;
-$("stats").after(redeemBox);
+statBox.after(redeemBox);
+
+const animBox = document.createElement("div");
+animBox.className = "anim-box";
+animBox.innerHTML = `<span><b>Анимации</b><small>Выключи, если телефон тормозит</small></span>
+  <button type="button" role="switch" aria-label="Анимации"><i></i></button>`;
+redeemBox.after(animBox);
+const animSwitch = animBox.querySelector("button");
+const animOn = () => !document.documentElement.classList.contains("no-anim");
+animSwitch.setAttribute("aria-checked", animOn());
+animSwitch.onclick = () => {
+  const on = !animOn();
+  document.documentElement.classList.toggle("no-anim", !on);
+  animSwitch.setAttribute("aria-checked", on);
+  localStorage.setItem("anim", on ? "on" : "off");
+};
 redeemBox.querySelector("button").onclick = async () => {
   const input = redeemBox.querySelector("input");
   const answer = await redeem(input.value);

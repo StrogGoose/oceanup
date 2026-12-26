@@ -7,6 +7,16 @@
   <link rel="stylesheet" href="style.css?v=68">
   <link rel="stylesheet" href="theme.css?v=68">
   <link rel="stylesheet" href="gold.css?v=68">
+  <link rel="stylesheet" href="shine.css?v=78">
+  <script>
+    // анимации: выбор игрока хранится на этом устройстве
+    (() => {
+      let choice = null;
+      try { choice = localStorage.getItem("anim"); } catch {}
+      const off = choice ? choice === "off" : window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      document.documentElement.classList.toggle("no-anim", !!off);
+    })();
+  </script>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -72,10 +82,6 @@
       </div>
       <h2 id="userName">Игрок</h2>
       <div id="stats" class="grid"></div>
-      <h3>Фоны</h3>
-      <div id="shopBg" class="grid three"></div>
-      <h3>Рамки аватарки</h3>
-      <div id="shopFrame" class="grid three"></div>
     </section>
   </main>
 
@@ -95,8 +101,8 @@
   </nav>
 
   <script src="promos.js?v=68"></script>
-  <script src="cloud.js?v=70"></script>
+  <script src="cloud.js?v=78"></script>
   <script src="art.js?v=68"></script>
-  <script src="gifts.js?v=71"></script>
+  <script src="gifts.js?v=78"></script>
 </body>
 </html>

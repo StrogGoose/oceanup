@@ -1,0 +1,64 @@
+/* без жёлтого свечения: ровный тёмный фон и плавный перелив белый ↔ золотой */
+html body, html body *, html body *::before, html body *::after { box-shadow: none !important; text-shadow: none !important; }
+html body { background: #050403 !important; }
+html body::after { display: none !important; }
+html body .st-sky::after { display: none !important; }
+html body .banner { background: #0c0b09 !important; }
+html body #page .strip span, html body .drop { background: radial-gradient(circle at 50% 40%, #ffffff14, #0f0e0b 75%) !important; }
+html body .cell:not(.safe):not(.boom):not(#field .cell) { background-color: #15130f; }
+html body #storm .st-grid .cell { background: #1a1813 !important; }
+html body #upgrade .slot .icon, html body .fx { filter: none !important; }
+html body #me { border-color: #ffffff; }
+
+@keyframes wg-line { 0%, 100% { border-color: #ffffff4d; } 50% { border-color: #ffc94ab3; } }
+@keyframes wg-price { 0%, 100% { border-color: #ffffff80; color: #ffffff; } 50% { border-color: #ffc94a; color: #ffd66b; } }
+@keyframes wg-text { 0%, 100% { color: #ffffff; } 50% { color: #ffd66b; } }
+@keyframes wg-flow { to { background-position: 200% 0; } }
+
+html body header, html body nav, html body .banner, html body header .balance, html body .machine, html body .upPanel {
+  border-color: #ffffff4d; animation: wg-line 6s ease-in-out infinite !important; }
+html body #chestList .banner em { animation: wg-price 6s ease-in-out infinite !important; }
+html body h2, html body .dropTitle { animation: wg-text 6s ease-in-out infinite !important; }
+html body .btn, html body #mineAction, html body #storm .st-spin, html body .st-free, html body nav button.active {
+  background: linear-gradient(90deg, #ffffff, #ffd666, #ffffff) 0 0 / 200% 100% !important; color: #171000; animation: wg-flow 5s linear infinite !important; }
+html body .cover::after { left: 0; right: 0; background: linear-gradient(90deg, #ffffff, #ffc94a, #ffffff) 0 0 / 200% 100% !important; animation: none !important; }
+html body .btn:disabled, html body #mineAction:disabled { animation: none !important; }
+
+/* выключатель в профиле */
+.anim-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0; padding: 14px; border: 1px solid #ffffff33; border-radius: 18px; background: #0f0e0b; text-align: left; }
+.anim-box b { display: block; color: #fff; }
+.anim-box small { color: #ffffff99; }
+html body .anim-box button { flex: none; width: 56px; height: 32px; padding: 3px; border: 0; border-radius: 99px; background: #3a372f; }
+.anim-box button i { display: block; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform .2s; }
+html body .anim-box button[aria-checked="true"] { background: #e0a92e; }
+.anim-box button[aria-checked="true"] i { transform: translateX(24px); }
+
+/* слабые устройства: всё декоративное выключено, прокрутка сундуков и стрелка апгрейда остаются */
+html.no-anim body :not(#_a):not(#_b), html.no-anim body :not(#_a):not(#_b)::before, html.no-anim body :not(#_a):not(#_b)::after, html.no-anim body::before {
+  animation: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html.no-anim #storm.flash::after, html.no-anim #storm .st-fx,
+html.no-anim #upgrade.won .upMachine::after, html.no-anim #upgrade.lost .upMachine::after { display: none !important; }
+
+:root { --bg: #050403; }
+#avatar, #avatarStub { border-color: #ffffff; }
+.mystats { margin: 18px 0; text-align: left; }
+.mystats .head { display: flex; align-items: baseline; justify-content: space-between; }
+html body .mystats h3 { margin: 0 0 10px; font-size: 20px; letter-spacing: 0; text-transform: none; color: #fff; }
+.mystats small { color: #ffffff80; }
+.mystats span { color: #ffffff99; font-size: 13px; }
+.mystats .best { display: flex; align-items: center; gap: 16px; padding: 16px; border: 1px solid #ffc94a80; border-radius: 22px; background: linear-gradient(120deg, #ffffff14, #ffc94a12 60%, #0f0e0b); }
+.mystats .best.empty { flex-direction: column; align-items: flex-start; gap: 6px; }
+.mystats .best em { color: #ffffffb3; font-style: normal; }
+.mystats .best .stat-gift { flex: none; display: grid; place-items: center; width: 86px; height: 86px; font-size: 60px; color: #fff; }
+.mystats .stat-gift .gift-art { width: 86px; height: 86px; }
+.mystats .best b { display: block; font-size: 30px; font-weight: 900; color: #ffd66b; }
+.mystats .best p { margin: 4px 0 0; color: #ffffffb3; font-size: 14px; }
+.mystats .best i { margin-right: 6px; padding: 2px 9px; border-radius: 99px; background: #ffffff1f; color: #fff; font-style: normal; font-weight: 800; }
+.mystats .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.mystats .tiles div { min-width: 0; padding: 12px 14px; border: 1px solid #ffffff26; border-radius: 18px; background: #0f0e0b; }
+.mystats .tiles span, .mystats .tiles b, .mystats .tiles small { display: block; }
+.mystats .tiles b { margin-top: 2px; font-size: 22px; font-weight: 900; color: #fff; overflow-wrap: anywhere; }
+.mystats .tiles b.game { font-size: 15px; line-height: 1.5; }
+.fair { margin: 12px 0; padding: 14px; border: 1px solid #ffffff26; border-radius: 18px; background: #0f0e0b; text-align: left; }
+.fair summary { cursor: pointer; font-weight: 800; color: #fff; }
+.fair p { margin: 10px 0 0; color: #ffffffb3; font-size: 13px; }
