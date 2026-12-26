@@ -114,32 +114,27 @@ const STARS_PART = 0.3;
 const pool = (...icons) => items.filter((i) => icons.includes(i.name.split(" ")[0]));
 
 const chests = [
-  { key: "pearl", side: "💝,🧸,🎁,🌹", icon: "🪸", name: "Риф", title: "МИЛЫЙ СЮРПРИЗ", hook: "⚡ Лёгкий старт", price: 10, pool: pool("💝", "🧸", "🎁", "🌹") },
+  { key: "💝", side: "🧸,🎁,🌹,🎂", icon: "🪸", name: "Старт", title: "МИЛЫЙ СЮРПРИЗ", hook: "⚡ Лёгкий старт", price: 10, pool: pool("💝", "🧸", "🎁", "🌹") },
   { key: "gift", side: "🧸,🎂,🚀,🍾", icon: "🎄", name: "Новогодний", title: "ПОД ЁЛКОЙ", hook: "🔥 Новогодний хит", price: 30, pool: pool("🧸", "🎂", "💐", "🚀", "🍾", "🏆") },
-  { key: "dolphin", side: "💎,🍬,🍀,🎅", icon: "🌑", name: "Глубина", title: "БЕЗДНА ЗОВЁТ", hook: "🚀 А вдруг повезёт?", price: 100, pool: pool("💐", "🏆", "💍", "💎", "🍬", "🍀", "🏮", "🎒", "📅", "🧙", "🎅") },
-  { key: "anchor", side: "🔮,💀,🧞,🎩", icon: "⚓", name: "Затонувший корабль", title: "ОХОТА ЗА РЕДКОСТЯМИ", hook: "👑 Коллекционные", price: 500, pool: pool("💎", "🎅", "🔔", "🧿", "🎩", "🌸", "🔮", "🧪", "💘", "🥀", "💀", "💠", "🧞") },
+  { key: "💎", side: "🍬,🍀,🎅,🏆", icon: "🌑", name: "Космос", title: "ЗВЁЗДНЫЙ ЧАС", hook: "🚀 А вдруг повезёт?", price: 100, pool: pool("💐", "🏆", "💍", "💎", "🍬", "🍀", "🏮", "🎒", "📅", "🧙", "🎅") },
+  { key: "🔮", side: "💀,🧞,🎩,💎", icon: "⚓", name: "Тайник", title: "ОХОТА ЗА РЕДКОСТЯМИ", hook: "👑 Коллекционные", price: 500, pool: pool("💎", "🎅", "🔔", "🧿", "🎩", "🌸", "🔮", "🧪", "💘", "🥀", "💀", "💠", "🧞") },
   { key: "crown", side: "🐸,🐕,🧢,💖", icon: "👑", name: "Сокровищница", title: "СОКРОВИЩНИЦА", hook: "💎 Самое дорогое", price: 2500, pool: pool("🧪", "🥀", "⌚", "💋", "👜", "🐈‍⬛", "🍑", "🧢", "🐕", "💖", "🐸") },
-  { key: "🧁", side: "💐,🍭,🍡,🍦", color: "#ff6fb5", name: "СЛАДКАЯ ЛАВКА", title: "СЛАДКАЯ ЛАВКА", hook: "🍭 Вкусный старт", price: 50, pool: pool("🎁", "🎂", "💐", "🧁", "🍭", "🍡", "🍦") },
-  { key: "🦩", side: "🍾,🏆,🍦,🏄", color: "#3ddc84", name: "ЛЕТНИЙ БРИЗ", title: "ЛЕТНИЙ БРИЗ", hook: "🏖 Жаркий", price: 75, pool: pool("🚀", "🍾", "🏆", "🦩", "🍦", "🏄") },
-  { key: "🕯", side: "💎,🧨,🎀,🍪", color: "#ff8a3d", name: "ПРАЗДНИЧНЫЙ", title: "ПРАЗДНИЧНЫЙ", hook: "🎂 С днюхой", price: 150, pool: pool("🏆", "💎", "🕯", "🧨", "🎀", "🍪") },
-  { key: "🔵", side: "🧤,🎄,🧺,🍷", color: "#8fc4ff", name: "СНЕЖНЫЙ ВЕЧЕР", title: "СНЕЖНЫЙ ВЕЧЕР", hook: "❄️ Зимний", price: 200, pool: pool("💍", "🔵", "🧤", "🎄", "🧺", "🍷") },
-  { key: "🎃", side: "🧹,🍄,🧙,🪆", color: "#ff7a18", name: "НОЧЬ ПРИЗРАКОВ", title: "НОЧЬ ПРИЗРАКОВ", hook: "🎃 Жутко весело", price: 250, pool: pool("💎", "🎃", "🧹", "🍄", "🧙", "🪆") },
-  { key: "🐰", side: "🧁,🍓,🍪,🧦", color: "#7bd65a", name: "ЛАВКА МИЛОТЫ", title: "ЛАВКА МИЛОТЫ", hook: "🐰 Милахи", price: 350, pool: pool("🏆", "🐰", "🐻‍❄️", "🧁", "🍓", "🍪", "🧦") },
-  { key: "📻", side: "🗝,📓,🌙,🎒", color: "#a970ff", name: "РЕТРО", title: "РЕТРО", hook: "🎵 Ностальгия", price: 600, pool: pool("📻", "🎮", "🗝", "📓", "🌙", "🎒") },
-  { key: "💗", side: "💞,💒,💘,🧪", color: "#ff4f86", name: "ЛЮБОВЬ", title: "ЛЮБОВЬ", hook: "💘 Для двоих", price: 900, pool: pool("💗", "🫀", "💞", "💒", "💘", "🧪") },
-  { key: "🔷", side: "💞,🌙,💠,🧴", color: "#62dcff", name: "ДРАГОЦЕННОСТИ", title: "ДРАГОЦЕННОСТИ", hook: "💍 Блеск", price: 1200, pool: pool("💒", "💞", "🌙", "💠", "🔷", "🧴") },
-  { key: "⚗", side: "🔮,🧞,🌠,🍜", color: "#4a6bff", name: "АЛХИМИЯ", title: "АЛХИМИЯ", hook: "⚗️ Опыты", price: 1500, pool: pool("⚗", "🧪", "🔮", "🧞", "🌠", "🍜") },
-  { key: "👠", side: "🎩,🧴,😺,🕶", color: "#ff4fd8", name: "СТИЛЬ", title: "СТИЛЬ", hook: "🕶 На стиле", price: 2000, pool: pool("👠", "🎀", "🎩", "🧴", "😺", "🕶") },
-  { key: "🚗", side: "🧱,😺,📿,👜", color: "#ffb020", name: "УЛИЦЫ", title: "УЛИЦЫ", hook: "🚗 Дерзкий", price: 3000, pool: pool("🚗", "🧱", "⛑", "😺", "📿", "👜") },
-  { key: "🏅", side: "⛑,🌠,👜,⌚", color: "#ffd166", name: "СЛАВА", title: "СЛАВА", hook: "🏅 Победитель", price: 4000, pool: pool("🍑", "🏅", "⛑", "🌠", "👜", "⌚") },
-  { key: "🌠", side: "🕶,📿,🐈‍⬛,🍑", color: "#c58bff", name: "АРТЕФАКТЫ", title: "АРТЕФАКТЫ", hook: "🌠 Редчайшее", price: 5000, pool: pool("🌠", "⛑", "🕶", "📿", "🐈‍⬛", "🍑") },
-  { key: "🕶", side: "🧢,🐕,💖,🐸", color: "#ff4d5e", name: "ЭЛИТА", title: "ЭЛИТА", hook: "👑 Для смелых", price: 10000, pool: pool("🕶", "👜", "🧢", "🐕", "💖", "🐸") },
+  { key: "🧁", side: "💐,🍭,🍡,🍦", name: "СЛАДКАЯ ЛАВКА", title: "СЛАДКАЯ ЛАВКА", hook: "🍭 Вкусный старт", price: 50, pool: pool("🎁", "🎂", "💐", "🧁", "🍭", "🍡", "🍦") },
+  { key: "🦩", side: "🍾,🏆,🍦,🏄", name: "ЛЕТНИЙ БРИЗ", title: "ЛЕТНИЙ БРИЗ", hook: "🏖 Жаркий", price: 75, pool: pool("🚀", "🍾", "🏆", "🦩", "🍦", "🏄") },
+  { key: "🕯", side: "💎,🧨,🎀,🍪", name: "ПРАЗДНИЧНЫЙ", title: "ПРАЗДНИЧНЫЙ", hook: "🎂 С днюхой", price: 150, pool: pool("🏆", "💎", "🕯", "🧨", "🎀", "🍪") },
+  { key: "🔵", side: "🧤,🎄,🧺,🍷", name: "СНЕЖНЫЙ ВЕЧЕР", title: "СНЕЖНЫЙ ВЕЧЕР", hook: "❄️ Зимний", price: 200, pool: pool("💍", "🔵", "🧤", "🎄", "🧺", "🍷") },
+  { key: "🎃", side: "🧹,🍄,🧙,🪆", name: "НОЧЬ ПРИЗРАКОВ", title: "НОЧЬ ПРИЗРАКОВ", hook: "🎃 Жутко весело", price: 250, pool: pool("💎", "🎃", "🧹", "🍄", "🧙", "🪆") },
+  { key: "🐰", side: "🧁,🍓,🍪,🧦", name: "ЛАВКА МИЛОТЫ", title: "ЛАВКА МИЛОТЫ", hook: "🐰 Милахи", price: 350, pool: pool("🏆", "🐰", "🐻‍❄️", "🧁", "🍓", "🍪", "🧦") },
+  { key: "📻", side: "🗝,📓,🌙,🎒", name: "РЕТРО", title: "РЕТРО", hook: "🎵 Ностальгия", price: 600, pool: pool("📻", "🎮", "🗝", "📓", "🌙", "🎒") },
+  { key: "💗", side: "💞,💒,💘,🧪", name: "ЛЮБОВЬ", title: "ЛЮБОВЬ", hook: "💘 Для двоих", price: 900, pool: pool("💗", "🫀", "💞", "💒", "💘", "🧪") },
+  { key: "🔷", side: "💞,🌙,💠,🧴", name: "ДРАГОЦЕННОСТИ", title: "ДРАГОЦЕННОСТИ", hook: "💍 Блеск", price: 1200, pool: pool("💒", "💞", "🌙", "💠", "🔷", "🧴") },
+  { key: "⚗", side: "🔮,🧞,🌠,🍜", name: "АЛХИМИЯ", title: "АЛХИМИЯ", hook: "⚗️ Опыты", price: 1500, pool: pool("⚗", "🧪", "🔮", "🧞", "🌠", "🍜") },
+  { key: "👠", side: "🎩,🧴,😺,🕶", name: "СТИЛЬ", title: "СТИЛЬ", hook: "🕶 На стиле", price: 2000, pool: pool("👠", "🎀", "🎩", "🧴", "😺", "🕶") },
+  { key: "🚗", side: "🧱,😺,📿,👜", name: "УЛИЦЫ", title: "УЛИЦЫ", hook: "🚗 Дерзкий", price: 3000, pool: pool("🚗", "🧱", "⛑", "😺", "📿", "👜") },
+  { key: "🏅", side: "⛑,🌠,👜,⌚", name: "СЛАВА", title: "СЛАВА", hook: "🏅 Победитель", price: 4000, pool: pool("🍑", "🏅", "⛑", "🌠", "👜", "⌚") },
+  { key: "🌠", side: "🕶,📿,🐈‍⬛,🍑", name: "АРТЕФАКТЫ", title: "АРТЕФАКТЫ", hook: "🌠 Редчайшее", price: 5000, pool: pool("🌠", "⛑", "🕶", "📿", "🐈‍⬛", "🍑") },
+  { key: "🕶", side: "🧢,🐕,💖,🐸", name: "ЭЛИТА", title: "ЭЛИТА", hook: "👑 Для смелых", price: 10000, pool: pool("🕶", "👜", "🧢", "🐕", "💖", "🐸") },
 ];
-
-// кейсы из админ-панели: опубликованные лежат в cases.js, свои черновики видны только тебе
-const myCases = () => load("myCases", window.OCEAN_CASES || []);
-const toChest = (c) => ({ key: c.hero, side: c.gifts.filter((g) => g !== c.hero).slice(0, 4).join(","), color: c.color,
-  name: c.title, title: c.title, hook: c.hook, price: c.price, custom: c.id, pool: pool(...c.gifts) });
 
 function prepare(chest) {
   const gifts = chest.pool;
@@ -158,12 +153,6 @@ const fits = (price, gifts) => {
   return list.length > 0 && list.reduce((sum, i) => sum + (price * PAYBACK * (1 - STARS_PART)) / list.length / i.value, 0) <= 0.9;
 };
 chests.forEach(prepare);
-const builtIn = chests.length;
-function reloadCustom() {
-  chests.splice(builtIn);
-  chests.push(...myCases().filter((c) => fits(c.price, c.gifts)).map((c) => prepare(toChest(c))));
-}
-reloadCustom();
 // ==============================================================
 
 let coins = load("coins", 25);
@@ -259,7 +248,7 @@ if (!load("seen", false)) {
   const welcome = document.createElement("div");
   welcome.id = "welcome";
   welcome.innerHTML = `<div class="box">
-    <img class="logo" src="img/logo.png" alt="OceanUP">
+    <img class="logo" src="img/logo.png" alt="StarTON">
     <h2>Добро пожаловать!</h2>
     <p>⭐ Звёзды зарабатываются в играх, заданиях и ежедневных бонусах.</p>
     <p>🧰 Трать их на сундуки, а подарки продавай или улучшай.</p>
@@ -462,13 +451,13 @@ function renderProfile() {
 // магазин оформления
 const shop = {
   bg: [
-    { id: "sea", icon: "⚫", name: "Оникс", price: 0, value: "#040405" },
-    { id: "sunset", icon: "🌅", name: "Графит", price: 100, value: "linear-gradient(#1c1d22, #050506)" },
-    { id: "abyss", icon: "🌌", name: "Бездна", price: 250, value: "linear-gradient(#0a1530, #020206)" },
+    { id: "sea", icon: "⚫", name: "Оникс", price: 0, value: "#030303" },
+    { id: "sunset", icon: "🌅", name: "Графит", price: 100, value: "linear-gradient(#161512, #040403)" },
+    { id: "abyss", icon: "🌌", name: "Космос", price: 250, value: "linear-gradient(#18150e, #030302)" },
   ],
   frame: [
-    { id: "blue", icon: "🔵", name: "Волна", price: 0, value: "#5ad1ff" },
-    { id: "coral", icon: "🔴", name: "Коралл", price: 80, value: "#ff7a59" },
+    { id: "blue", icon: "🔵", name: "Сияние", price: 0, value: "#ffd75a" },
+    { id: "coral", icon: "🔴", name: "Закат", price: 80, value: "#ff7a59" },
     { id: "gold", icon: "🟡", name: "Золото", price: 300, value: "#ffd166" },
   ],
 };
@@ -625,7 +614,7 @@ function render() {
 
   const tasks = [
     { id: "open", text: "Открой 3 сундука", ok: day.opened >= 3, reward: 2 },
-    { id: "play", text: "Сыграй в «Поймай рыбку»", ok: day.played, reward: 1 },
+    { id: "play", text: "Сыграй в «Лови комету»", ok: day.played, reward: 1 },
     { id: "rare", text: "Найди 5 разных призов", ok: found.length >= 5, reward: 2 },
   ];
   $("taskList").replaceChildren(...tasks.map((task) => {
@@ -654,14 +643,14 @@ function render() {
   }));
 }
 
-// мини-игра «Поймай рыбку»: одна попытка в 24 часа
+// мини-игра «Лови комету»: одна попытка в 24 часа
 const FISH_TIME = 15; // секунд на раунд
 const FISH_COOLDOWN = 24 * 60 * 60 * 1000;
 // goal: сколько поймать для полной награды; speed: % ширины в секунду; traps: рыбы-ежи
 const LEVELS = [
-  { name: "Лёгкая", icon: "🐠", goal: 10, reward: 2, fish: 3, speed: 18, size: 52, traps: 0 },
-  { name: "Средняя", icon: "🐟", goal: 15, reward: 4, fish: 4, speed: 30, size: 42, traps: 1 },
-  { name: "Сложная", icon: "🦈", goal: 20, reward: 7, fish: 5, speed: 46, size: 34, traps: 2 },
+  { name: "Лёгкая", icon: "💫", goal: 10, reward: 2, fish: 3, speed: 18, size: 52, traps: 0 },
+  { name: "Средняя", icon: "🌠", goal: 15, reward: 4, fish: 4, speed: 30, size: 42, traps: 1 },
+  { name: "Сложная", icon: "☄️", goal: 20, reward: 7, fish: 5, speed: 46, size: 34, traps: 2 },
 ];
 const fishing = load("fishing", { next: 0, last: "" });
 let level = 0;
@@ -677,10 +666,10 @@ function updateFishing() {
   const left = wait();
   document.querySelectorAll("#levels button").forEach((button, i) => button.classList.toggle("active", i === level));
   $("start").disabled = left > 0;
-  $("start").textContent = left > 0 ? `Следующая рыбалка через ${clock(left)}` : "Забросить удочку";
+  $("start").textContent = left > 0 ? `Следующая попытка через ${clock(left)}` : "Начать ловлю";
   const chosen = LEVELS[level];
   $("fishInfo").textContent = `Поймай ${chosen.goal} за ${FISH_TIME} секунд: +${chosen.reward} ⭐` +
-    (chosen.traps ? ". Рыба-ёж 🐡 отнимает 2" : "");
+    (chosen.traps ? ". Бомба 💣 отнимает 2" : "");
   $("fishLast").textContent = fishing.last;
 }
 
@@ -718,7 +707,7 @@ function runFishing() {
     const el = document.createElement("button");
     el.className = "swim";
     el.style.fontSize = l.size + "px";
-    el.innerHTML = `<span>${trap ? "🐡" : ["🐠", "🐟"][i % 2]}</span>`;
+    el.innerHTML = `<span>${trap ? "💣" : ["💫", "🌠"][i % 2]}</span>`;
     const f = { el, trap };
     el.onpointerdown = () => {
       caught = Math.max(caught + (trap ? -2 : 1), 0);
@@ -816,7 +805,7 @@ setInterval(updatePairs, 1000);
 function deal() {
   if (pairsBusy) return; // вышел в меню и вернулся: партия на месте
   let started = false;
-  const icons = ["🐠", "🦀", "🐙", "🐢", "🐬", "🐋"];
+  const icons = ["🌟", "💫", "✨", "🪐", "🌙", "☄️"];
   const deck = [...icons, ...icons];
   for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -890,7 +879,7 @@ deal();
 const CELLS = 25;
 const minesBox = document.createElement("div");
 minesBox.innerHTML = `
-  <div class="mines-head"><span><b>МОРСКИЕ МИНЫ</b><small>Открывай клетки и вовремя забирай</small></span></div>
+  <div class="mines-head"><span><b>ЗВЁЗДНЫЕ МИНЫ</b><small>Открывай клетки и вовремя забирай</small></span></div>
   <p id="minesInfo"></p>
   <div id="field"></div>
   <div class="mines-panel">
@@ -903,7 +892,7 @@ minesBox.innerHTML = `
       <div><span class="mines-label">Мины</span>
         <div class="mines-row"><button class="tool" data-step="-1">−</button><i>💣</i><input id="bombs" type="number" value="3" readonly><button class="tool" data-step="1">+</button></div>
       </div>
-      <div><span class="mines-label">Клетки без мин</span><div class="mines-row safe-count">🐚 <b id="safeCount">22</b></div></div>
+      <div><span class="mines-label">Клетки без мин</span><div class="mines-row safe-count">✨ <b id="safeCount">22</b></div></div>
     </div>
     <div class="presets">${[1, 3, 5, 10, 24].map((n) => `<button class="tool" data-bombs="${n}">${n}</button>`).join("")}</div>
     <button id="mineAction"></button>
@@ -1032,8 +1021,8 @@ const ROADS = [
   { name: "Сложная", safe: 0.75, steps: 8, max: 30 },
   { name: "Хардкор", safe: 0.62, steps: 6, max: 15 },
 ];
-// своего зверя положи в img/hero.webp, пока его нет, переходит черепаха
-const HERO_EMOJI = "🐢";
+// своего зверя положи в img/hero.webp, пока его нет, летит ракета
+const HERO_EMOJI = "🚀";
 
 const roadBox = document.createElement("div");
 roadBox.innerHTML = `
@@ -1080,7 +1069,7 @@ const giftIcon = (gift) => (gift ? gift.name.split(" ")[0] : "⭐");
 
 const hero = document.createElement("div");
 hero.className = "hero";
-hero.innerHTML = `<span class="hero-art">${HERO_EMOJI}</span><b>OceanUP</b>`;
+hero.innerHTML = `<span class="hero-art">${HERO_EMOJI}</span><b>StarTON</b>`;
 const heroImage = new Image();
 heroImage.onload = () => hero.querySelector(".hero-art").replaceChildren(heroImage);
 heroImage.src = "img/hero.webp";
@@ -1093,7 +1082,7 @@ function moveHero(step) {
 }
 
 // ===== катера плывут постоянно, по своей полосе каждый =====
-const BOATS = ["🚤", "🛥️", "🚢"];
+const BOATS = ["☄️", "🛸", "🛰️"];
 let traffic = [];
 let hit = null; // катер, который сейчас плывёт в черепаху
 
@@ -1144,7 +1133,7 @@ requestAnimationFrame(sail);
 function buildRoad() {
   const level = ROADS[roadLevel];
   const bet = Math.max(roadBet(), 0);
-  track.innerHTML = `<div class="shore"><span>🌴</span><span>⚓</span></div>` +
+  track.innerHTML = `<div class="shore"><span>🌍</span><span>🪐</span></div>` +
     Array.from({ length: level.steps }, (_, i) => {
       const mult = roadMult(level, i + 1);
       return `<div class="lane">
@@ -1232,7 +1221,7 @@ function stepRoad() {
     hero.classList.add("dead");
     lane.classList.add("crash");
     tg?.HapticFeedback?.notificationOccurred("error");
-    endRun(`Сбило катером! Ставка ${bet} ⭐ сгорела`);
+    endRun(`Сбило кометой! Ставка ${bet} ⭐ сгорела`);
   };
   const bet = run.bet;
 
@@ -1331,9 +1320,9 @@ function showGame(box) {
 }
 
 [
-  { box: fishingBox, art: "img/game-fishing.webp", hook: "🎣 Раз в сутки", title: "БОЛЬШОЙ УЛОВ", reward: "до 7 ⭐" },
+  { box: fishingBox, art: "img/game-fishing.webp", hook: "☄️ Раз в сутки", title: "ЛОВИ КОМЕТУ", reward: "до 7 ⭐" },
   { box: pairsBox, art: "img/game-pairs.webp", hook: "🧠 Проверь память", title: "НАЙДИ ПАРУ", reward: "до 2 ⭐ раз в сутки" },
-  { box: minesBox, art: "img/game-mines.webp", hook: "💣 Рискни", title: "МОРСКИЕ МИНЫ", reward: "Ставка ⭐" },
+  { box: minesBox, art: "img/game-mines.webp", hook: "💣 Рискни", title: "ЗВЁЗДНЫЕ МИНЫ", reward: "Ставка ⭐" },
 ].forEach((game) => {
   const button = document.createElement("button");
   button.className = "banner game";
@@ -1351,7 +1340,7 @@ function showGame(box) {
 const roadButton = document.createElement("button");
 roadButton.className = "banner game upBanner";
 roadButton.dataset.art = "road";
-roadButton.innerHTML = `<span class="upArrow">${HERO_EMOJI}</span><span><small>🌊 Шаг за шагом</small><b>ЧЕРЕЗ ТЕЧЕНИЕ</b><em>до ×16</em></span>`;
+roadButton.innerHTML = `<span class="upArrow">${HERO_EMOJI}</span><span><small>🚀 Шаг за шагом</small><b>ЗВЁЗДНЫЙ ПУТЬ</b><em>до ×16</em></span>`;
 roadButton.onclick = () => showGame(roadBox);
 menu.append(roadButton);
 
@@ -1380,7 +1369,7 @@ function showWin(chest, gifts, stars) {
     }
     const total = left.reduce((sum, i) => sum + sellValue(i), 0);
     winBox.innerHTML = `<div class="winCard">
-      <h3>Твой улов!</h3>
+      <h3>Твой приз!</h3>
       ${stars ? `<p>и ещё ⭐ +${stars} уже на балансе</p>` : ""}
       <div class="winList">${left
         .map((item, n) => {
@@ -1599,7 +1588,7 @@ function runUpgrade() {
   setTimeout(() => {
     spinSound.pause();
     tg?.HapticFeedback?.notificationOccurred(win ? "success" : "error");
-    upPage.querySelector("#upResult").textContent = win ? `Успех! Теперь у тебя ${to.name}` : `Не повезло, ${from.name} утонул`;
+    upPage.querySelector("#upResult").textContent = win ? `Успех! Теперь у тебя ${to.name}` : `Не повезло, ${from.name} сгорел`;
     upPage.classList.remove("charging");
     upPage.classList.add(win ? "won" : "lost");
     // даём посмотреть, где остановилась стрелка
@@ -1647,197 +1636,119 @@ if (user?.id) {
   $("profile").append(idText);
 }
 
-// ================= КОДЫ НА ЗВЁЗДЫ =================
-// У сайта нет сервера, поэтому админ не может менять чужой баланс напрямую.
-// Вместо этого он подписывает код секретным ключом, а игрок вводит его у себя.
-// В игре лежит только открытый ключ (keys.js): проверить код им можно, подделать нельзя.
-const ECDSA = { name: "ECDSA", namedCurve: "P-256" };
-const SIGN = { name: "ECDSA", hash: "SHA-256" };
-const toText = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-const toBytes = (text) => Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
-const encode = (text) => new TextEncoder().encode(text);
+// ================= ПРОМОКОДЫ =================
+// Сервера нет, поэтому список промокодов лежит в promos.js на сайте.
+// В нём не сами коды, а их отпечатки (SHA-256): прочитать код из файла нельзя.
+const promoHash = async (code) => {
+  const bytes = new TextEncoder().encode("starton:" + code.trim().toUpperCase());
+  return [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
+};
+// то, что опубликовано, плюс черновики админа на этом устройстве, минус удалённое им
+const allPromos = () => {
+  const removed = load("promoRemoved", []);
+  const list = new Map([...(window.OCEAN_PROMOS || []), ...load("myPromos", [])].map((p) => [p.hash, p]));
+  return [...list.values()].filter((p) => !removed.includes(p.hash));
+};
 
 const redeemBox = document.createElement("div");
 redeemBox.className = "redeem";
-redeemBox.innerHTML = `<b>🎟 Код на звёзды</b>
-  <input type="text" placeholder="Вставь код" autocomplete="off" autocapitalize="off">
-  <button class="btn">Получить</button><p></p>`;
+redeemBox.innerHTML = `<b>🎟 Промокод</b>
+  <input type="text" maxlength="32" placeholder="Введи промокод" autocomplete="off" autocapitalize="characters">
+  <button class="btn">Активировать</button><p></p>`;
 $("stats").after(redeemBox);
 redeemBox.querySelector("button").onclick = async () => {
   const input = redeemBox.querySelector("input");
-  const answer = await redeem(input.value.trim());
+  const answer = await redeem(input.value);
   redeemBox.querySelector("p").textContent = answer;
   if (answer.startsWith("Начислено")) input.value = "";
 };
 
 let redeeming = false;
 async function redeem(code) {
+  if (!code.trim()) return "Введи промокод";
   if (redeeming) return "Подожди секунду";
   redeeming = true;
   try {
-    const [mark, id, amount, nonce, until, signature] = code.split(".");
-    if (mark !== "OU" || !signature) return "Это не похоже на код";
-    if (!window.OCEAN_ADMIN_KEY) return "Коды ещё не включены";
-    const key = await crypto.subtle.importKey("raw", toBytes(window.OCEAN_ADMIN_KEY), ECDSA, false, ["verify"]);
-    const real = await crypto.subtle.verify(SIGN, key, toBytes(signature), encode([mark, id, amount, nonce, until].join(".")));
-    if (!real) return "Код неверный";
-    if (Number(id) !== user?.id) return "Этот код выдан другому игроку";
-    if (Date.now() > Number(until)) return "Срок кода истёк";
+    const hash = await promoHash(code);
+    const promo = allPromos().find((p) => p.hash === hash);
+    if (!promo) return "Такого промокода нет";
+    if (promo.until && Date.now() > promo.until) return "Срок промокода истёк";
     const used = load("codes", {});
-    if (used[nonce]) return "Этот код уже использован";
+    if (used[hash.slice(0, 16)]) return "Ты уже активировал этот промокод";
+    // истёкшие записи чистим, чтобы список не разрастался
     Object.keys(used).forEach((old) => used[old] < Date.now() && delete used[old]);
-    used[nonce] = Number(until);
+    used[hash.slice(0, 16)] = promo.until || 9e15;
     save("codes", used);
-    add(Number(amount));
-    return `Начислено ⭐ ${amount}`;
+    add(promo.stars);
+    return `Начислено ⭐ ${promo.stars}`;
   } catch {
-    return "Не получилось проверить код";
+    return "Не получилось проверить промокод";
   } finally {
     redeeming = false;
   }
 }
 
-// секретный ключ админа: в его личном облаке Telegram или на этом устройстве
-const cloudStore = tg?.isVersionAtLeast?.("6.9") ? tg.CloudStorage : null;
-const readSecret = () => new Promise((done) => {
-  const local = localStorage.getItem("adminKey");
-  if (local || !cloudStore) return done(local);
-  cloudStore.getItem("adminKey", (error, value) => done(error ? null : value || null));
-});
-function writeSecret(value) {
-  localStorage.setItem("adminKey", value);
-  cloudStore?.setItem("adminKey", value);
-}
-
-// ================= ИНСТРУМЕНТЫ АДМИНА =================
 function adminTools(panel) {
   const tools = document.createElement("div");
   tools.className = "tools";
   tools.innerHTML = `
-    <b>💸 Звёзды игроку</b>
-    <input id="giveId" type="text" inputmode="numeric" placeholder="Telegram ID игрока">
-    <input id="giveSum" type="number" inputmode="numeric" placeholder="Сколько ⭐">
-    <button class="btn" id="giveMake">Создать код</button>
-    <details><summary>Ключ для кодов</summary>
-      <button class="btn" id="keyMake">Создать ключ (один раз)</button>
-      <button class="btn" id="keyShow">Показать keys.js</button>
-      <button class="btn" id="keyBackup">Резервная копия ключа</button>
-      <input id="keyPaste" type="text" placeholder="Вставить резервную копию">
-      <button class="btn" id="keyRestore">Восстановить ключ</button>
-    </details>
-    <b>📦 Свои кейсы</b>
-    <input id="caseTitle" type="text" maxlength="28" placeholder="Название">
-    <input id="caseHook" type="text" maxlength="28" placeholder="Подпись, например 🔥 Хит">
-    <input id="casePrice" type="number" inputmode="numeric" placeholder="Цена в ⭐">
-    <label>Цвет свечения <input id="caseColor" type="color" value="#2f8dff"></label>
-    <p>Нажми на подарки. Первый выбранный будет в центре обложки.</p>
-    <div id="casePick"></div>
-    <button class="btn" id="caseAdd">Добавить кейс</button>
-    <div id="caseMine"></div>
-    <button class="btn" id="caseExport">Скопировать cases.js</button>
+    <b>🎟 Промокоды</b>
+    <input id="promoCode" type="text" maxlength="32" placeholder="Код, пусто = придумать случайный" autocomplete="off" autocapitalize="characters">
+    <input id="promoStars" type="number" inputmode="numeric" placeholder="Сколько ⭐ даёт">
+    <input id="promoDays" type="number" inputmode="numeric" placeholder="Дней действует, пусто = всегда">
+    <button class="btn" id="promoAdd">Создать промокод</button>
+    <div id="promoList"></div>
+    <button class="btn" id="promoExport">Скопировать promos.js</button>
     <p id="adminSay"></p>
     <textarea id="adminOut" rows="4" readonly hidden></textarea>`;
   panel.append(tools);
   const q = (id) => tools.querySelector("#" + id);
   const say = (text) => (q("adminSay").textContent = text);
-  async function give(text, note) {
-    q("adminOut").hidden = false;
-    q("adminOut").value = text;
-    try {
-      await navigator.clipboard.writeText(text);
-      say(`Скопировано. ${note}`);
-    } catch {
-      say(`Выдели и скопируй текст ниже. ${note}`);
-    }
-  }
-  const keysFile = (open) => `// открытый ключ для проверки кодов, его можно выкладывать\nwindow.OCEAN_ADMIN_KEY = "${open}";\n`;
-  const openFrom = (jwk) => toText(Uint8Array.from([4, ...toBytes(jwk.x), ...toBytes(jwk.y)]));
-
-  q("keyMake").onclick = async () => {
-    if (await readSecret()) return say("Ключ уже есть. Нажми «Показать keys.js»");
-    const pair = await crypto.subtle.generateKey(ECDSA, true, ["sign", "verify"]);
-    const jwk = await crypto.subtle.exportKey("jwk", pair.privateKey);
-    writeSecret(JSON.stringify(jwk));
-    give(keysFile(openFrom(jwk)), "Вставь это в keys.js и залей на GitHub");
-  };
-  q("keyShow").onclick = async () => {
-    const secret = await readSecret();
-    if (!secret) return say("Ключа пока нет");
-    give(keysFile(openFrom(JSON.parse(secret))), "Это содержимое keys.js");
-  };
-  q("keyBackup").onclick = async () => {
-    const secret = await readSecret();
-    if (!secret) return say("Ключа пока нет");
-    give(secret, "СЕКРЕТ: никому не отправляй и не клади на GitHub");
-  };
-  q("keyRestore").onclick = async () => {
-    try {
-      const jwk = JSON.parse(q("keyPaste").value);
-      await crypto.subtle.importKey("jwk", jwk, ECDSA, false, ["sign"]);
-      writeSecret(JSON.stringify(jwk));
-      q("keyPaste").value = "";
-      say("Ключ восстановлен");
-    } catch {
-      say("Это не похоже на ключ");
-    }
-  };
-  q("giveMake").onclick = async () => {
-    const id = q("giveId").value.trim();
-    const amount = Math.floor(Number(q("giveSum").value));
-    if (!/^\d{5,15}$/.test(id)) return say("Впиши Telegram ID цифрами (игрок видит его в профиле)");
-    if (!(amount > 0 && amount <= 1000000)) return say("Сумма от 1 до 1 000 000");
-    const secret = await readSecret();
-    if (!secret) return say("Сначала создай ключ");
-    const key = await crypto.subtle.importKey("jwk", JSON.parse(secret), ECDSA, false, ["sign"]);
-    const nonce = toText(crypto.getRandomValues(new Uint8Array(6)));
-    const text = ["OU", id, amount, nonce, Date.now() + 7 * 864e5].join(".");
-    give(`${text}.${toText(await crypto.subtle.sign(SIGN, key, encode(text)))}`, "Отправь код игроку, действует 7 дней");
-  };
-
-  const picked = [];
-  q("casePick").replaceChildren(...items.map((item) => {
-    const emoji = item.name.split(" ")[0];
-    const button = document.createElement("button");
-    button.type = "button";
-    button.title = item.name;
-    button.innerHTML = `<span class="drop"><span class="icon">${emoji}</span></span><small>${item.value}</small>`;
-    button.onclick = () => {
-      const at = picked.indexOf(emoji);
-      if (at < 0) picked.push(emoji);
-      else picked.splice(at, 1);
-      button.classList.toggle("on", at < 0);
-    };
-    return button;
-  }));
 
   function refresh() {
-    reloadCustom();
-    render();
-    q("caseMine").replaceChildren(...myCases().map((c) => {
+    q("promoList").replaceChildren(...allPromos().map((p) => {
       const row = document.createElement("div");
-      row.innerHTML = `<span>${escape(c.title)} · ${c.price} ⭐</span><button type="button">Удалить</button>`;
+      const until = !p.until ? "всегда" : p.until < Date.now() ? "истёк" : `до ${new Date(p.until).toLocaleDateString("ru-RU")}`;
+      row.innerHTML = `<span>${escape(p.code || "код " + p.hash.slice(0, 6))} · ${p.stars} ⭐ · ${until}</span><button type="button">Удалить</button>`;
       row.querySelector("button").onclick = () => {
-        save("myCases", myCases().filter((other) => other.id !== c.id));
+        save("promoRemoved", [...load("promoRemoved", []), p.hash]);
         refresh();
+        say("Удалён. Чтобы перестал работать у игроков, обнови promos.js на GitHub");
       };
       return row;
     }));
   }
-  q("caseAdd").onclick = () => {
-    const title = q("caseTitle").value.trim().toUpperCase();
-    const price = Math.floor(Number(q("casePrice").value));
-    if (!title) return say("Впиши название");
-    if (!(price > 0)) return say("Впиши цену");
-    if (picked.length < 3) return say("Выбери хотя бы 3 подарка");
-    if (!fits(price, picked)) return say("Цена слишком большая для таких подарков: выбери дороже подарки или снизь цену");
-    save("myCases", [...myCases(), { id: Date.now(), title, hook: q("caseHook").value.trim(), price,
-      color: q("caseColor").value, hero: picked[0], gifts: [...picked] }]);
+
+  q("promoAdd").onclick = async () => {
+    const random = [...crypto.getRandomValues(new Uint8Array(6))].map((b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("");
+    const code = q("promoCode").value.trim().toUpperCase() || "STAR-" + random;
+    const stars = Math.floor(Number(q("promoStars").value));
+    const days = Math.floor(Number(q("promoDays").value));
+    if (code.length < 4) return say("Код должен быть не короче 4 символов");
+    if (!(stars > 0 && stars <= 1000000)) return say("Звёзд: от 1 до 1 000 000");
+    const hash = await promoHash(code);
+    if (allPromos().some((p) => p.hash === hash)) return say("Такой код уже есть");
+    save("promoRemoved", load("promoRemoved", []).filter((old) => old !== hash));
+    save("myPromos", [...load("myPromos", []).filter((p) => p.hash !== hash), { code, hash, stars, until: days > 0 ? Date.now() + days * 864e5 : 0 }]);
+    q("promoCode").value = "";
     refresh();
-    say("Кейс добавлен. Игроки увидят его после обновления cases.js на GitHub");
+    say(`Промокод ${code} создан. У игроков заработает после обновления promos.js на GitHub`);
   };
-  q("caseExport").onclick = () =>
-    give(`// кейсы из админ-панели\nwindow.OCEAN_CASES = ${JSON.stringify(myCases(), null, 2)};\n`, "Замени этим всё в cases.js и залей на GitHub");
-  setTimeout(refresh);
+
+  q("promoExport").onclick = async () => {
+    // сами коды в файл не пишем, только отпечатки
+    const list = allPromos().map(({ hash, stars, until }) => ({ hash, stars, until }));
+    const text = `// промокоды из админ-панели\nwindow.OCEAN_PROMOS = ${JSON.stringify(list, null, 2)};\n`;
+    q("adminOut").hidden = false;
+    q("adminOut").value = text;
+    try {
+      await navigator.clipboard.writeText(text);
+      say("Скопировано. Замени этим всё в promos.js и залей на GitHub");
+    } catch {
+      say("Выдели и скопируй текст ниже в promos.js");
+    }
+  };
+  refresh();
 }
 
 if (isLocal || ADMIN_IDS.includes(user?.id)) {

@@ -98,9 +98,9 @@ if (typeof document !== "undefined") (() => {
   const SPEEDS = [1, 0.6, 0.35];
   const svg = (body) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${body}</svg>`);
   // свои значки: водоворот с молнией («шторм») и грозовой кристалл (множитель)
-  const stormIcon = svg(`<circle cx="50" cy="50" r="46" fill="#123a8c"/><path fill="none" stroke="#5ad1ff" stroke-width="7" stroke-linecap="round" d="M14 56q2-40 42-40 30 2 30 30-4 26-28 26-20-2-20-20 4-14 18-12"/><path fill="none" stroke="#bfeeff" stroke-width="4" stroke-linecap="round" d="M24 76q28 20 56-2"/><path fill="#ffe66d" stroke="#8a5a00" stroke-width="2" d="M58 8L34 54h14l-10 38 34-52H56l12-32z"/>`);
-  const crystal = (color) => svg(`<path fill="${color}" d="M50 4l30 26-10 52-20 14-20-14-10-52z"/><path fill="#fff" opacity=".45" d="M50 4L38 34 20 30zM38 34l12 62-20-14z"/><path fill="none" stroke="#fff" stroke-width="2.5" d="M20 30l18 4 12-30 12 30 18-4M38 34h24L50 96z"/>`);
-  const color = (v) => (v >= 100 ? "#ff3d7f" : v >= 25 ? "#ffb020" : v >= 8 ? "#a35bff" : "#2f9bff");
+  const stormIcon = svg(`<circle cx="50" cy="50" r="46" fill="#d7950f"/><path fill="none" stroke="#ffd75a" stroke-width="7" stroke-linecap="round" d="M14 56q2-40 42-40 30 2 30 30-4 26-28 26-20-2-20-20 4-14 18-12"/><path fill="none" stroke="#fceec2" stroke-width="4" stroke-linecap="round" d="M24 76q28 20 56-2"/><path fill="#ffe66d" stroke="#8a5a00" stroke-width="2" d="M58 8L34 54h14l-10 38 34-52H56l12-32z"/>`);
+  const crystal = (color) => svg(`<path fill="${color}" d="M50 4l30 26-10 52-20 14-20-14-10-52z"/><path fill="#ffffff" opacity=".45" d="M50 4L38 34 20 30zM38 34l12 62-20-14z"/><path fill="none" stroke="#ffffff" stroke-width="2.5" d="M20 30l18 4 12-30 12 30 18-4M38 34h24L50 96z"/>`);
+  const color = (v) => (v >= 100 ? "#ff3d7f" : v >= 25 ? "#ffb020" : v >= 8 ? "#ffd75b" : "#ffc92f");
   const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
   const view = document.createElement("div");
@@ -109,7 +109,7 @@ if (typeof document !== "undefined") (() => {
   view.innerHTML = `
     <div class="st-sky"><i></i><i></i></div>
     <div class="st-body">
-      <div class="st-top"><button class="st-small" data-st="back">‹ Назад</button><div class="st-title"><b>ШТОРМ</b><span>OceanUP</span></div><button class="st-small" data-st="help">?</button></div>
+      <div class="st-top"><button class="st-small" data-st="back">‹ Назад</button><div class="st-title"><b>ЗВЕЗДОПАД</b><span>StarTON</span></div><button class="st-small" data-st="help">?</button></div>
       <div class="st-help" hidden></div>
       <div class="st-free" hidden></div>
       <div class="st-grid"></div>
@@ -145,7 +145,7 @@ if (typeof document !== "undefined") (() => {
     const box = document.createElement("div");
     box.className = "cell";
     box.style.setProperty("--row", row);
-    if (c.k === "S") box.innerHTML = `<img alt="Шторм" src="${stormIcon}">`;
+    if (c.k === "S") box.innerHTML = `<img alt="Вихрь" src="${stormIcon}">`;
     else if (c.k === "M") box.innerHTML = `<img alt="" src="${crystal(color(c.v))}"><em>×${c.v}</em>`;
     else box.innerHTML = `<span class="icon">${STORM.SYMBOLS[c.k][0]}</span>`;
     if (typeof c.k !== "number") box.classList.add("special");
@@ -171,7 +171,7 @@ if (typeof document !== "undefined") (() => {
     q(".st-bet b").textContent = `${value} ⭐`;
     act("spin").disabled = busy || coins < cost();
     act("buy").disabled = busy || coins < value * STORM.BUY;
-    act("buy").innerHTML = `<b>Купить шторм</b><small>${value * STORM.BUY} ⭐</small>`;
+    act("buy").innerHTML = `<b>Купить звездопад</b><small>${value * STORM.BUY} ⭐</small>`;
     act("double").disabled = busy;
     act("double").classList.toggle("on", double);
     act("double").innerHTML = `<b>Двойной шанс: ${double ? "вкл" : "выкл"}</b><small>спин ${cost()} ⭐</small>`;
@@ -192,7 +192,7 @@ if (typeof document !== "undefined") (() => {
     for (const one of result.spins) {
       if (one.free) {
         q(".st-free").hidden = false;
-        q(".st-free").textContent = `⚡ Шторм: осталось ${one.left} · множитель ×${Math.max(one.stack, 1)} · ${Math.round(shown * value)} ⭐`;
+        q(".st-free").textContent = `🌠 Звездопад: осталось ${one.left} · множитель ×${Math.max(one.stack, 1)} · ${Math.round(shown * value)} ⭐`;
       }
       for (let i = 0; i < one.steps.length; i++) {
         const step = one.steps[i];
@@ -216,7 +216,7 @@ if (typeof document !== "undefined") (() => {
       }
       shown += one.win;
       if (one.bonus) {
-        say(`Начинается шторм: ${STORM.FREE} бесплатных спинов`, true);
+        say(`Начинается звездопад: ${STORM.FREE} бесплатных спинов`, true);
         view.classList.add("raging");
         await wait(1400);
       }
@@ -246,7 +246,7 @@ if (typeof document !== "undefined") (() => {
     save("coins", coins + win);
     pending = win;
     controls();
-    say(buy ? "Шторм куплен" : "…");
+    say(buy ? "Звездопад куплен" : "…");
     if (buy) view.classList.add("raging");
     await show(result);
     coins += pending;
@@ -258,7 +258,7 @@ if (typeof document !== "undefined") (() => {
     // возврат меньше ставки не празднуем как победу
     if (result.capped) say(`Максимальный выигрыш: ${win} ⭐`, true);
     else if (win > price) say(`Выигрыш ${win} ⭐`, true);
-    else say(win ? `Вернулось ${win} из ${price} ⭐` : "Пусто, море спокойно");
+    else say(win ? `Вернулось ${win} из ${price} ⭐` : "Пусто, небо спокойно");
     busy = false;
     controls();
     if (auto) {
@@ -276,14 +276,14 @@ if (typeof document !== "undefined") (() => {
       <table><tr><th></th><th>8–9</th><th>10–11</th><th>12+</th></tr>${STORM.SYMBOLS.map(([emoji, , pays]) =>
         `<tr><td><span class="cell mini"><span class="icon">${emoji}</span></span></td>${pays.map((p) => `<td>${Math.round(p * value)} ⭐</td>`).join("")}</tr>`).join("")}</table>
       <p>Кристаллы ×2–×500 складываются и умножают выигрыш спина.</p>
-      <p>4 и больше водоворотов: ${STORM.FREE} бесплатных спинов и ${STORM.SCATTER_PAY[4] * value}–${STORM.SCATTER_PAY[6] * value} ⭐. В шторме множитель копится, 3 водоворота добавляют ${STORM.MORE} спинов.</p>
-      <p>Максимум за раунд: ${STORM.MAX_WIN} ставок. Шторм выпадает примерно раз в 300 спинов, с двойным шансом раз в 140.</p>
+      <p>4 и больше вихрей: ${STORM.FREE} бесплатных спинов и ${STORM.SCATTER_PAY[4] * value}–${STORM.SCATTER_PAY[6] * value} ⭐. В звездопаде множитель копится, 3 вихря добавляют ${STORM.MORE} спинов.</p>
+      <p>Максимум за раунд: ${STORM.MAX_WIN} ставок. Звездопад выпадает примерно раз в 300 спинов, с двойным шансом раз в 140.</p>
       <p>В среднем игра возвращает около 94% ставки (двойной шанс 91%, покупка 90%), на коротком отрезке результат может быть любым. Звёзды только игровые.</p>`;
   }
 
   act("spin").onclick = () => play(false);
   act("buy").onclick = () => {
-    const question = `Купить шторм за ${BETS[bet] * STORM.BUY} ⭐?`;
+    const question = `Купить звездопад за ${BETS[bet] * STORM.BUY} ⭐?`;
     // в Telegram обычное окно подтверждения открывается не везде, поэтому берём его собственное
     if (tg?.isVersionAtLeast?.("6.2")) tg.showConfirm(question, (yes) => yes && play(true));
     else if (confirm(question)) play(true);
@@ -305,7 +305,7 @@ if (typeof document !== "undefined") (() => {
   const entry = document.createElement("button");
   entry.className = "banner game upBanner";
   entry.dataset.art = "storm";
-  entry.innerHTML = `<span class="upArrow">⚡</span><span><small>🌊 Крути подарки</small><b>ШТОРМ</b><em>до ×${STORM.MAX_WIN}</em></span>`;
+  entry.innerHTML = `<span class="upArrow">⚡</span><span><small>🌠 Крути подарки</small><b>ЗВЕЗДОПАД</b><em>до ×${STORM.MAX_WIN}</em></span>`;
   entry.onclick = () => {
     view.hidden = false;
     view.scrollTop = 0;
@@ -320,54 +320,50 @@ if (typeof document !== "undefined") (() => {
   const style = document.createElement("style");
   style.textContent = `
 html body [data-art="storm"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M28 3L10 27h11l-3 18 20-26H26z'/%3E%3C/svg%3E"); }
-#storm { position: fixed; inset: 0; z-index: 4; overflow-y: auto; overflow-x: hidden; padding: var(--head, 90px) 10px 24px; color: #fff; text-align: center; background: linear-gradient(#0b1230, #0a2a55 55%, #03101f); }
+#storm { position: fixed; inset: 0; z-index: 4; overflow-y: auto; overflow-x: hidden; padding: var(--head, 90px) 10px 24px; color: #ffffff; text-align: center; background: linear-gradient(#19150e, #282216 55%, #0e0c08); }
 #storm[hidden] { display: none; }
 .st-body { position: relative; max-width: 460px; margin: 0 auto; }
 .st-sky { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
-.st-sky::before { content: ""; position: absolute; inset: -40px 0 0; opacity: .25; background: repeating-linear-gradient(105deg, transparent 0 23px, #9fd8ff 23px 24px, transparent 24px 47px); -webkit-mask: repeating-linear-gradient(#000 0 14px, transparent 14px 40px); mask: repeating-linear-gradient(#000 0 14px, transparent 14px 40px); animation: st-rain .5s linear infinite; }
-.st-sky::after { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 40% at 70% 0, #9fd8ff, transparent); opacity: 0; animation: st-flash 7s infinite; }
-.st-sky i { position: absolute; left: -10%; right: -10%; bottom: -30px; height: 110px; border-radius: 45% 55% 0 0; background: #1667b355; animation: st-wave 5s ease-in-out infinite alternate; }
-.st-sky i + i { bottom: -55px; background: #2f9bff44; animation-duration: 3.6s; animation-direction: alternate-reverse; }
-#storm.raging .st-sky::after { animation-duration: 1.8s; }
-@keyframes st-rain { to { transform: translate(-10px, 40px); } }
-@keyframes st-flash { 0%, 91%, 95%, 100% { opacity: 0; } 92% { opacity: .5; } 97% { opacity: .3; } }
-@keyframes st-wave { to { transform: translateX(7%) rotate(1.5deg); } }
-#storm button { font: inherit; color: #fff; cursor: pointer; touch-action: manipulation; }
+.st-sky::before { content: ""; position: absolute; inset: 0; opacity: .55; background: radial-gradient(1.5px 1.5px at 12% 18%, #ffffff, transparent), radial-gradient(2px 2px at 78% 9%, #ffd666, transparent), radial-gradient(1.5px 1.5px at 45% 33%, #ffffff, transparent), radial-gradient(2px 2px at 91% 47%, #ffffff, transparent), radial-gradient(1.5px 1.5px at 7% 61%, #ffd666, transparent), radial-gradient(1.5px 1.5px at 63% 76%, #ffffff, transparent), radial-gradient(2px 2px at 28% 88%, #ffd666, transparent); }
+.st-sky::after { content: ""; position: absolute; inset: 0; background: radial-gradient(80% 45% at 50% 0, #ffc52e40, transparent); }
+.st-sky i { display: none; }
+#storm.raging .st-sky::after { background: radial-gradient(100% 70% at 50% 0, #ffc52e80, transparent); }
+#storm button { font: inherit; color: #ffffff; cursor: pointer; touch-action: manipulation; }
 #storm button:disabled { opacity: .45; }
 .st-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.st-title b { display: block; font-size: 26px; letter-spacing: .18em; text-shadow: 0 0 14px #5ad1ff; }
-.st-title span { font-size: 10px; letter-spacing: .3em; color: #9fd8ff; }
-.st-small { min-width: 44px; padding: 8px 14px; border: 1px solid #ffffff2b; border-radius: 999px; background: #0d1b38cc; font-size: 13px !important; }
-.st-free { margin-bottom: 8px; padding: 8px; border-radius: 12px; background: linear-gradient(90deg, #2f7dff, #7a4fff); font-weight: 800; font-size: 13px; }
-.st-help { margin-bottom: 10px; padding: 12px; border-radius: 16px; background: #0d1b38f2; font-size: 12px; line-height: 1.45; text-align: left; }
+.st-title b { display: block; font-size: 22px; letter-spacing: .1em; text-shadow: 0 0 14px #ffd75a; }
+.st-title span { font-size: 10px; letter-spacing: .3em; color: #ffdd5c; }
+.st-small { min-width: 44px; padding: 8px 14px; border: 1px solid #ffffff2b; border-radius: 999px; background: #1d1910cc; font-size: 13px !important; }
+.st-free { margin-bottom: 8px; padding: 8px; border-radius: 12px; background: linear-gradient(90deg, #ffc92f, #ffd34f); font-weight: 800; font-size: 13px; }
+.st-help { margin-bottom: 10px; padding: 12px; border-radius: 16px; background: #1d1910f2; font-size: 12px; line-height: 1.45; text-align: left; }
 .st-help table { width: 100%; text-align: center; }
 #storm .cell.mini { width: 34px; margin: 0 auto; } #storm .cell.mini > .icon { font-size: 22px; }
-.st-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 6px; border: 1px solid #5ad1ff55; border-radius: 18px; background: #06122bd9; box-shadow: 0 0 24px #2f7dff55; overflow: hidden; }
+.st-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 6px; border: 1px solid #ffd75a55; border-radius: 18px; background: #14110bd9; box-shadow: 0 0 24px #ffc92f55; overflow: hidden; }
 .st-grid > div { display: grid; gap: 4px; min-width: 0; }
-.cell { position: relative; display: grid; place-items: center; aspect-ratio: 1; min-width: 0; border-radius: 50%; background: radial-gradient(#1d3566, #0c1836); transition: transform .2s, opacity .2s; }
+.cell { position: relative; display: grid; place-items: center; aspect-ratio: 1; min-width: 0; border-radius: 50%; background: radial-gradient(#be8b27, #1b170f); transition: transform .2s, opacity .2s; }
 .cell > .icon { font-size: clamp(30px, 11vw, 50px); line-height: 1; }
 .cell > .icon .gift-art { display: block; width: 1.05em; height: 1.05em; }
 .cell > img { width: 88%; }
-.cell em { position: absolute; bottom: 0; font: italic 900 13px system-ui; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.cell em { position: absolute; bottom: 0; font: italic 900 13px system-ui; text-shadow: 0 0 3px #000000, 0 0 3px #000000; }
 .cell.fall { animation: st-fall .34s cubic-bezier(.3, .8, .4, 1.15) backwards; animation-delay: calc((4 - var(--row)) * 35ms); }
 @keyframes st-fall { from { transform: translateY(-520%); opacity: 0; } }
-.cell.win { box-shadow: 0 0 0 2px #7de8ff, 0 0 16px #5ad1ff; animation: st-pop .32s ease-in-out 2; }
+.cell.win { box-shadow: 0 0 0 2px #ffda5c, 0 0 16px #ffd75a; animation: st-pop .32s ease-in-out 2; }
 .cell.boom { box-shadow: 0 0 0 2px #ffe66d, 0 0 18px #ffb020; animation: st-pop .4s ease-in-out 2; }
 @keyframes st-pop { 50% { transform: scale(1.14); } }
 .cell.gone { transform: scale(0); opacity: 0; }
-.st-say { min-height: 22px; margin: 10px 0; font-size: 14px; color: #bcd8ff; }
-.st-say.strong { font-size: 19px; font-weight: 900; color: #fff; text-shadow: 0 0 12px #5ad1ff; }
+.st-say { min-height: 22px; margin: 10px 0; font-size: 14px; color: #fceebf; }
+.st-say.strong { font-size: 19px; font-weight: 900; color: #ffffff; text-shadow: 0 0 12px #ffd75a; }
 .st-row { display: flex; gap: 8px; margin-bottom: 8px; justify-content: center; }
-.st-card { flex: 1; padding: 9px 6px; border: 1px solid #ffffff2b; border-radius: 14px; background: #101f42e6; }
-.st-card b { display: block; font-size: 13px; } .st-card small { color: #9fd8ff; }
-.st-card.on { border-color: #5ae0a0; background: #0f4a46; }
+.st-card { flex: 1; padding: 9px 6px; border: 1px solid #ffffff2b; border-radius: 14px; background: #221d13e6; }
+.st-card b { display: block; font-size: 13px; } .st-card small { color: #ffdd5c; }
+.st-card.on { border-color: #5ae0a0; background: #252015; }
 .st-main { align-items: center; }
-.st-bet { flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 6px; border-radius: 999px; background: #101f42e6; }
+.st-bet { flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 6px; border-radius: 999px; background: #221d13e6; }
 .st-bet button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: #ffffff1a; font-size: 22px !important; }
 .st-bet b { font-size: 20px; }
-.st-spin { width: 76px; height: 76px; flex: none; border: 0; border-radius: 50%; background: linear-gradient(135deg, #3fb8ff, #3b4bff); box-shadow: 0 0 22px #3f9dff; }
-.st-spin svg { width: 36px; height: 36px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.st-net { min-height: 16px; margin: 4px 0; font-size: 12px; color: #8fa6c9; }
-@media (prefers-reduced-motion: reduce) { .st-sky::after, .st-sky::before { animation: none; opacity: 0; } }`;
+.st-spin { width: 76px; height: 76px; flex: none; border: 0; border-radius: 50%; background: linear-gradient(135deg, #ffce3f, #ffcd3b); box-shadow: 0 0 22px #ffce3f; }
+.st-spin svg { width: 36px; height: 36px; fill: none; stroke: #ffffff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.st-net { min-height: 16px; margin: 4px 0; font-size: 12px; color: #d1bf87; }
+`;
   document.head.append(style);
 })();

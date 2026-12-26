@@ -137,14 +137,15 @@
     const box = document.createElement("div");
     box.className = "cover";
     const around = (card.dataset.side || "").split(",").filter((emoji) => images[emoji]);
-    box.append(picture(main, "c-hero"), ...around.map((emoji, i) => picture(images[emoji], "c-side s" + i)));
+    box.append(picture(main, "c-hero", true), ...around.map((emoji, i) => picture(images[emoji], "c-side s" + i, true)));
     card.prepend(box);
   }
 
   const PLACES = ".strip > span, .drop > .icon, .slot > .icon, .winIcon, .lane-prize, .cell > .icon";
   function dress(element) {
     // в длинной ленте картинки стоят на месте, чтобы телефон не тормозил
-    const still = element.matches(".strip > span:not(.center), .cell > .icon");
+    // двигаются только выигрыш, центр ленты и слоты апгрейда: так не лагает
+    const still = !element.matches(".winIcon, .strip > span.center, .slot > .icon");
     const emoji = element.textContent.trim();
     if (!images[emoji]) return;
     const image = picture(images[emoji], "gift-art", still);
@@ -175,33 +176,25 @@
 html body #chestList .banner { padding: 0 0 10px; gap: 0; }
 html body #chestList .banner::before, html body .chestArt::before { display: none; }
 html body #chestList .banner::after { z-index: 3; }
-.cover { position: relative; isolation: isolate; width: 100%; aspect-ratio: 1; overflow: hidden; flex: none; pointer-events: none; background: #141a2e; }
+.cover { position: relative; isolation: isolate; width: 100%; aspect-ratio: 1; overflow: hidden; flex: none; pointer-events: none; background: #1b170f; }
 .cover::before { content: ""; position: absolute; inset: -35%; z-index: -2;
   background: radial-gradient(circle, var(--glow) 0, transparent 52%), repeating-conic-gradient(#ffffff17 0 7deg, transparent 7deg 24deg);
-  -webkit-mask: radial-gradient(circle, #000 20%, transparent 62%); mask: radial-gradient(circle, #000 20%, transparent 62%);
-  animation: c-rays 40s linear infinite; }
-.cover::after { content: ""; position: absolute; left: -5%; right: -5%; bottom: -1px; height: 17%; z-index: -1;
-  background: var(--floor); -webkit-mask: var(--wave) left bottom / 50% 100% repeat-x; mask: var(--wave) left bottom / 50% 100% repeat-x; }
+  -webkit-mask: radial-gradient(circle, #000000 20%, transparent 62%); mask: radial-gradient(circle, #000000 20%, transparent 62%); }
 .cover img { position: absolute; }
-.cover .c-hero { width: 62%; left: 19%; top: 19%; filter: drop-shadow(0 0 2px var(--rim)) drop-shadow(0 0 12px var(--rim)); }
-.cover .c-side { width: 27%; filter: drop-shadow(0 3px 5px #0009); }
+.cover .c-hero { width: 62%; left: 19%; top: 19%; }
+
+.cover .c-side { width: 27%; }
 .cover .s0 { left: 3%; top: 4%; transform: rotate(-12deg); }
 .cover .s1 { right: 3%; top: 4%; transform: rotate(12deg); }
 .cover .s2 { left: 3%; bottom: 6%; transform: rotate(8deg); }
 .cover .s3 { right: 3%; bottom: 6%; transform: rotate(-8deg); }
-@keyframes c-rays { to { transform: rotate(360deg); } }
-[data-art] { --floor: linear-gradient(#5aa9ff66, #1d4fa8cc); --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 14Q25 0 50 14T100 14V30H0z'/%3E%3C/svg%3E"); }
-[data-art] { --glow: #2f8dffaa; --rim: #62dcff; }
-[data-art="pearl"] { --glow: #ff77c8aa; --rim: #ff9bd8; }
-[data-art="gift"] { --glow: #ff4d5eaa; --rim: #ffd166; --floor: linear-gradient(#fff, #9fb6e8); }
-[data-art="dolphin"] { --glow: #2f8dffcc; --rim: #62dcff; }
-[data-art="anchor"] { --glow: #18c9a8aa; --rim: #7dffe0; }
-[data-art="crown"] { --glow: #ffb020aa; --rim: #ffd166; --floor: linear-gradient(#ffe08a, #b9770f); }
-
+[data-art] { --glow: #ffc52e66; --rim: #ffd666; }
+/* золотая полоска света, как в логотипе */
+.cover::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: 0; height: 2px; background: linear-gradient(90deg, transparent, #ffd666, #fff6d0, #ffd666, transparent); }
 html body #chestList .banner > span:last-child { align-items: stretch; padding: 8px 10px 0; gap: 2px; text-align: left; }
 html body #chestList .banner small, html body #chestList .banner b { text-align: left; }
 html body #chestList .banner b { font-size: 12px; min-height: 2.5em; }
-html body #chestList .banner em { align-self: flex-end; margin-top: 6px; padding: 7px 16px; border: 0; font-size: 14px; font-weight: 800; background: linear-gradient(135deg, #2f7dff, #6a5cff); box-shadow: 0 0 14px #2f7dff80; }
+html body #chestList .banner em { align-self: flex-end; margin-top: 6px; padding: 7px 16px; font-size: 14px; font-weight: 800; }
 
 /* последняя карточка на всю ширину: обложка пониже */
 html body #chestList .banner:last-child:nth-child(odd) .cover { aspect-ratio: 2 / 1.15; }
@@ -218,16 +211,13 @@ html body .chestArt > span:last-child { align-items: center; text-align: center;
 /* коды и инструменты админа */
 .redeem, .admin .tools { display: grid; gap: 8px; }
 .redeem { margin-top: 12px; padding: 14px; border: 1px solid #ffffff1f; border-radius: 18px; }
-.redeem input, .admin .tools input, .admin .tools textarea { width: 100%; min-width: 0; box-sizing: border-box; padding: 10px; border: 0; border-radius: 12px; background: #0b2445; color: #fff; font: 16px system-ui; text-align: left; -webkit-user-select: text; user-select: text; }
+.redeem input, .admin .tools input, .admin .tools textarea { width: 100%; min-width: 0; box-sizing: border-box; padding: 10px; border: 0; border-radius: 12px; background: #211c13; color: #ffffff; font: 16px system-ui; text-align: left; -webkit-user-select: text; user-select: text; }
 .redeem p, .admin .tools p { margin: 0; font-size: 12px; }
 .admin .tools label { display: flex; align-items: center; gap: 10px; }
 .admin .tools label input { width: 60px; height: 34px; padding: 2px; }
 .admin details { display: grid; gap: 8px; }
 .admin details > * { margin-top: 8px; }
-#casePick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-height: 240px; overflow-y: auto; }
-#casePick button { display: grid; justify-items: center; min-width: 0; padding: 4px 0; border: 2px solid transparent; border-radius: 10px; background: #ffffff10; color: #fff; }
-#casePick button.on { border-color: #5aa9ff; background: #2f7dff44; }
-#casePick .drop, #casePick .icon { all: unset; font-size: 28px; }
-#caseMine > div { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; font-size: 13px; }`;
+#promoList > div { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; font-size: 13px; text-align: left; }
+#promoList button { flex: none; padding: 6px 10px; border: 1px solid #ffffff33; border-radius: 10px; background: none; color: #fff; }`;
   document.head.append(style);
 })();

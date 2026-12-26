@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>OceanUP</title>
-  <link rel="stylesheet" href="style.css?v=58">
-  <link rel="stylesheet" href="theme.css?v=60">
+  <title>StarTON</title>
+  <link rel="stylesheet" href="style.css?v=68">
+  <link rel="stylesheet" href="theme.css?v=68">
+  <link rel="stylesheet" href="gold.css?v=68">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
   <header>
-    <div class="logoText" role="img" aria-label="OceanUP">
-      <img class="mark" src="img/logo-mark.webp" alt="">
-      <img class="word-art" src="img/logo-word.webp" alt="">
+    <div class="logoText" role="img" aria-label="StarTON">
+      <img class="word-art" src="img/star-word.webp" alt="">
     </div>
     <div class="wallet">
       <button class="balance" id="walletBtn" aria-label="Выбор валюты" aria-expanded="false">
@@ -27,7 +27,7 @@
     <div class="meWrap">
       <button id="me" data-tab="profile" aria-label="Профиль">
         <img id="meAvatar" alt="" hidden>
-        <span id="meStub">🐳</span>
+        <span id="meStub">🌟</span>
       </button>
       <span id="headLevel">1</span>
     </div>
@@ -40,13 +40,13 @@
     </section>
 
     <section id="games">
-      <div class="fish-head"><span><b>БОЛЬШОЙ УЛОВ</b><small>Раз в 24 часа</small></span></div>
+      <div class="fish-head"><span><b>ЛОВИ КОМЕТУ</b><small>Раз в 24 часа</small></span></div>
       <div id="levels"></div>
       <p id="fishInfo"></p>
-      <button id="start" class="btn">Забросить удочку</button>
+      <button id="start" class="btn">Начать ловлю</button>
       <p id="fishLast"></p>
       <div class="pond">
-        <div class="pond-bar"><span>⏱ <b id="timer">15 с</b></span><span>🎣 <b id="fishCount">0</b></span></div>
+        <div class="pond-bar"><span>⏱ <b id="timer">15 с</b></span><span>☄️ <b id="fishCount">0</b></span></div>
         <div class="progress"><i id="timeBar"></i></div>
         <div id="sea"></div>
       </div>
@@ -60,7 +60,7 @@
     </section>
 
     <section id="bonus">
-      <h2>Календарь приливов</h2>
+      <h2>Звёздный календарь</h2>
       <p>Заходи каждый день и забирай награду.</p>
       <div id="calendar" class="grid three"></div>
     </section>
@@ -68,10 +68,9 @@
     <section id="profile">
       <div class="ava">
         <img id="avatar" alt="" hidden>
-        <div id="avatarStub">🐳</div>
-        <img class="ava-star" src="img/p-starfish.png" alt="">
+        <div id="avatarStub">🌟</div>
       </div>
-      <h2 id="userName">Капитан</h2>
+      <h2 id="userName">Игрок</h2>
       <div id="stats" class="grid"></div>
       <h3>Фоны</h3>
       <div id="shopBg" class="grid three"></div>
@@ -95,10 +94,9 @@
     <button data-tab="bonus"><svg viewBox="0 0 24 24"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 7 7 6 7 4.5S10 3 12 7c2-4 5-4 5-2.500S15 7 12 7"/></svg>Бонусы</button>
   </nav>
 
-  <script src="keys.js?v=65"></script>
-  <script src="cases.js?v=65"></script>
-  <script src="cloud.js?v=65"></script>
-  <script src="art.js?v=65"></script>
-  <script src="gifts.js?v=65"></script>
+  <script src="promos.js?v=68"></script>
+  <script src="cloud.js?v=68"></script>
+  <script src="art.js?v=68"></script>
+  <script src="gifts.js?v=69"></script>
 </body>
 </html>
