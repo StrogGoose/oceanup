@@ -112,6 +112,15 @@
   const images = {};
   for (const [emoji, parts] of Object.entries(art)) images[emoji] = { live: source(parts, true), still: source(parts, false) };
 
+  // картинки из img/gifts заменяют рисунки для этих подарков
+  const PHOTOS = { "💝": "heart", "🎁": "present", "🌹": "rose", "🎂": "cake", "💐": "bouquet", "🚀": "rocket",
+    "🍾": "champagne", "🏆": "cup", "💍": "ring", "💎": "diamond", "🍀": "clover", "🎀": "bowtie", "🕯": "candle",
+    "🐈‍⬛": "cat", "🐸": "pepe", "💖": "locket", "🎅": "hat", "👜": "bag", "📅": "calendar" };
+  for (const [emoji, name] of Object.entries(PHOTOS)) {
+    const path = `img/gifts/${name}.webp?v=1`;
+    images[emoji] = { live: path, still: path };
+  }
+
   // анимируем только то, что сейчас на экране: иначе телефон тормозит
   const watcher = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => {
     const src = isIntersecting ? target.live : target.still;
