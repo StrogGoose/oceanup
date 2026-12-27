@@ -530,6 +530,26 @@ const awards = load("awards", []);
 // ================= ЗАДАНИЯ =================
 // чтобы добавить задание, допиши строку в этот список
 const CHANNEL = String(window.STARTON?.channel || "").replace("@", "").trim();
+// адрес сервера проверки (worker.js). Пока пусто, подписка засчитывается на слово
+const CHECK_URL = String(window.STARTON?.checkUrl || "").trim();
+const questStatus = {};
+async function checkQuest(quest) {
+  const answer = await fetch(CHECK_URL, { method: "POST", body: window.Telegram?.WebApp?.initData || "" });
+  if (!answer.ok) throw new Error("check " + answer.status);
+  const data = await answer.json();
+  if (quest.id === "sub") {
+    if (!data.subscribed) return "Подписка не найдена";
+    awards.push("quest-sub");
+    add(quest.reward);
+    return "";
+  }
+  // каждый буст оплачивается один раз
+  const fresh = data.boosts.filter((id) => !awards.includes("boost-" + id));
+  if (!fresh.length) return data.boosts.length ? "Новых бустов нет" : "Бустов пока не видно";
+  fresh.forEach((id) => awards.push("boost-" + id));
+  add(fresh.length * quest.reward);
+  return `Начислено +${fresh.length * quest.reward} ⭐`;
+}
 const QUESTS = [
   { id: "sub", icon: "📣", title: "Подпишись на канал StarTON", note: "Новости и промокоды", reward: 1,
     link: `https://t.me/${CHANNEL}`, go: "Подписаться" },
@@ -542,21 +562,35 @@ function renderAwards() {
   save("awards", awards);
   $("questList").replaceChildren(...QUESTS.map((quest) => {
     const done = awards.includes("quest-" + quest.id);
-    const ready = !quest.manual && opened.has(quest.id);
+    const manual = quest.manual && !CHECK_URL; // без сервера буст проверить нечем
+    const ready = !manual && opened.has(quest.id);
+    const paid = quest.id === "boost" ? awards.filter((a) => a.startsWith("boost-")).length : 0;
+    const note = questStatus[quest.id]
+      || (quest.id === "boost" && CHECK_URL ? `За каждый буст +1 ⭐${paid ? `. Засчитано: ${paid}` : ""}` : quest.note);
     const card = document.createElement("div");
     card.className = "quest" + (done ? " done" : "");
     card.innerHTML = `<span class="quest-icon">${quest.icon}</span>
-      <div><b>${quest.title}</b><small>${quest.note}</small></div>
+      <div><b>${quest.title}</b><small>${note}</small></div>
       <i>+${quest.reward} ⭐</i>
-      <button class="btn">${done ? "Выполнено ✓" : !CHANNEL ? "Скоро" : ready ? "Забрать награду" : quest.go}</button>`;
+      <button class="btn">${done ? "Выполнено ✓" : !CHANNEL ? "Скоро" : !ready ? quest.go : CHECK_URL ? "Проверить" : "Забрать награду"}</button>`;
     const button = card.querySelector("button");
     button.disabled = done || !CHANNEL;
-    button.onclick = () => {
-      if (ready) {
+    button.onclick = async () => {
+      if (ready && !CHECK_URL) {
         awards.push("quest-" + quest.id);
         add(quest.reward);
         return;
       }
+      if (ready) {
+        button.disabled = true; // двойное нажатие не начислит дважды
+        button.textContent = "Проверяю…";
+        try { questStatus[quest.id] = await checkQuest(quest); }
+        catch { questStatus[quest.id] = "Не получилось проверить, попробуй позже"; }
+        opened.delete(quest.id);
+        renderAwards();
+        return;
+      }
+      delete questStatus[quest.id];
       if (window.Telegram?.WebApp?.openTelegramLink && window.Telegram.WebApp.initData) {
         window.Telegram.WebApp.openTelegramLink(quest.link);
       } else window.open(quest.link, "_blank");
