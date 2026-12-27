@@ -385,7 +385,8 @@ function spin(chest) {
   const gifts = wins.filter((w) => w.type !== "stars");
   const stars = wins.reduce((sum, w) => sum + (w.type === "stars" ? w.value : 0), 0);
   gifts.forEach(gain);
-  gifts.forEach((gift) => window.LIVE?.drop(gift));
+  openedChest = chest.title;
+  gifts.forEach((gift) => window.LIVE?.drop(gift, 9000, { game: 0, bet: chest.price, chest: chest.title }));
   money.turnover += chest.price * count;
   wins.forEach((w) => {
     statBet(0, chest.price);
@@ -463,9 +464,12 @@ function statBet(game, bet) {
   d[3][game]++;
   save("stats30", history30);
 }
+let openedChest = "";
 // выигрышем считаем только раунд, где получено больше, чем поставлено
 function statWin(game, bet, won, gift) {
   if (!(won > bet)) return;
+  // выигрыш звёздами тоже идёт в ленту (подарки добавляются там, где их выдают)
+  if (!gift) window.LIVE?.win(game, bet, won, game === 0 ? openedChest : "");
   const d = todayStats();
   d[2]++;
   if (!d[4] || won > d[4][0]) d[4] = [won, bet, game, gift ? gift.name : ""];
@@ -813,6 +817,7 @@ function runFishing() {
     save("fishing", fishing);
     day.played = true;
     money.won += reward;
+    if (reward > 0) window.LIVE?.win(5, 0, reward);
     add(reward);
     updateFishing();
   };
@@ -920,6 +925,7 @@ function deal() {
             (reward ? `+${reward} ⭐` : "Слишком много ходов, без награды");
           money.won += reward;
           day.played = true;
+          if (reward > 0) window.LIVE?.win(6, 0, reward);
           add(reward);
         } else {
           pairMessage.textContent = "Есть пара!";
@@ -1254,7 +1260,7 @@ function takeRoad() {
   const { gift, stars } = roadPrize(win);
   if (gift) {
     gain(gift);
-    window.LIVE?.drop(gift, 1500);
+    window.LIVE?.drop(gift, 1500, { game: 3, bet: run.bet });
   }
   money.won += win;
   statWin(3, run.bet, win, gift);
@@ -1641,7 +1647,7 @@ function runUpgrade() {
   statBet(1, from.value);
   if (win) {
     gain(to);
-    window.LIVE?.drop(to);
+    window.LIVE?.drop(to, 9000, { game: 1, bet: from.value });
     money.won += to.value;
     statWin(1, from.value, to.value, to);
   }

@@ -32,24 +32,27 @@
   setTimeout(fit, 500);
   const row = box.querySelector(".live-row");
 
+  // выигрыш звёздами хранится как "⭐:сумма"
+  const isStars = (g) => /^⭐:\d+$/.test(g);
   function card(d) {
+    const stars = isStars(d.g);
     const el = document.createElement("div");
-    el.className = "live-card " + byName.get(d.g).type;
+    el.className = "live-card " + (stars ? "stars" : byName.get(d.g).type);
     el.innerHTML = `<span class="stat-gift"></span><span><b></b><em></em></span>`;
     // имена приходят от других людей: только textContent, без HTML
-    el.querySelector(".stat-gift").textContent = d.g.split(" ")[0];
+    el.querySelector(".stat-gift").textContent = stars ? "⭐" : d.g.split(" ")[0];
     el.querySelector("b").textContent = String(d.n).slice(0, 24);
-    el.querySelector("em").textContent = d.g.split(" ").slice(1).join(" ");
+    el.querySelector("em").textContent = stars ? `+${d.g.slice(2)} ⭐` : d.g.split(" ").slice(1).join(" ");
     return el;
   }
 
   let shown = "";
   function draw() {
-    const list = (shared ?? [...mine].reverse()).filter((d) => d && byName.has(d.g)).slice(0, LIMIT);
+    const list = (shared ?? [...mine].reverse()).filter((d) => d && (isStars(d.g) || byName.has(d.g))).slice(0, LIMIT);
     const key = JSON.stringify(list);
     if (key === shown) return; // ничего нового: ленту не дёргаем
     shown = key;
-    if (!list.length) row.innerHTML = `<p>Здесь появятся выбитые подарки</p>`;
+    if (!list.length) row.innerHTML = `<p>Здесь появятся выигрыши</p>`;
     else row.replaceChildren(...list.map(card));
   }
 
@@ -78,28 +81,38 @@
     draw();
   }
 
-  // несколько подарков за один прокрут уходят одним запросом
+  // несколько выигрышей за один прокрут уходят одним запросом
   const queue = new Map();
   function send(delay) {
-    const gifts = queue.get(delay);
+    const wins = queue.get(delay);
     queue.delete(delay);
-    mine = [...mine, ...gifts.map((g) => ({ n: myName, g }))].slice(-LIMIT);
+    mine = [...mine, ...wins.map((w) => ({ n: myName, g: w.g ?? "⭐:" + w.v }))].slice(-LIMIT);
     try { localStorage.setItem("myDrops", JSON.stringify(mine)); } catch {}
     draw();
     if (!base || !tg?.initData) return;
-    fetch(`${base}/drop`, { method: "POST", body: JSON.stringify({ init: tg.initData, gifts }), keepalive: true })
-      .then((answer) => (answer.ok ? refresh() : report("отказ " + answer.status)))
-      .catch(() => report("нет связи"));
+    for (let i = 0; i < wins.length; i += 20) {
+      fetch(`${base}/drop`, { method: "POST", body: JSON.stringify({ init: tg.initData, wins: wins.slice(i, i + 20) }), keepalive: true })
+        .then((answer) => (answer.ok ? refresh() : report("отказ " + answer.status)))
+        .catch(() => report("нет связи"));
+    }
   }
 
   // задержка, чтобы лента не выдала приз раньше, чем докрутится анимация
+  const push = (delay, win) => {
+    if (!queue.has(delay)) {
+      queue.set(delay, []);
+      setTimeout(() => send(delay), delay);
+    }
+    queue.get(delay).push(win);
+  };
+  // сколько длится анимация в каждой игре (номера игр как в статистике)
+  const WAIT = [9000, 9000, 800, 1500, 7000, 800, 800];
   window.LIVE = {
-    drop(gift, delay = 9000) {
-      if (!queue.has(delay)) {
-        queue.set(delay, []);
-        setTimeout(() => send(delay), delay);
-      }
-      queue.get(delay).push(gift.name);
+    drop(gift, delay = 9000, from = {}) {
+      push(delay, { g: gift.name, ...from });
+    },
+    win(game, bet, won, chest = "") {
+      push(WAIT[game], { v: Math.round(won), game, bet: Math.round(bet), chest });
     },
   };
 
