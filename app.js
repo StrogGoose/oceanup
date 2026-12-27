@@ -385,6 +385,7 @@ function spin(chest) {
   const gifts = wins.filter((w) => w.type !== "stars");
   const stars = wins.reduce((sum, w) => sum + (w.type === "stars" ? w.value : 0), 0);
   gifts.forEach(gain);
+  gifts.forEach((gift) => window.LIVE?.drop(gift));
   money.turnover += chest.price * count;
   wins.forEach((w) => {
     statBet(0, chest.price);
@@ -526,26 +527,43 @@ function renderProfile() {
 // достижения: награда выдаётся один раз
 const awards = load("awards", []);
 
+// ================= ЗАДАНИЯ =================
+// чтобы добавить задание, допиши строку в этот список
+const CHANNEL = String(window.STARTON?.channel || "").replace("@", "").trim();
+const QUESTS = [
+  { id: "sub", icon: "📣", title: "Подпишись на канал StarTON", note: "Новости и промокоды", reward: 1,
+    link: `https://t.me/${CHANNEL}`, go: "Подписаться" },
+  // буст приложение проверить не может, поэтому звёзды выдаются промокодом
+  { id: "boost", icon: "⚡", title: "Забусти канал StarTON", note: "За каждый буст +1 ⭐. Пришли скрин админу и получи промокод", reward: 1,
+    link: `https://t.me/boost/${CHANNEL}`, go: "Забустить", manual: true },
+];
+const opened = new Set();
 function renderAwards() {
   save("awards", awards);
-  const list = [
-    { id: "first", text: "Первый сундук", now: xp, goal: 1, reward: 3 },
-    { id: "open25", text: "Открой 25 сундуков", now: xp, goal: 25, reward: 10 },
-    { id: "open100", text: "Открой 100 сундуков", now: xp, goal: 100, reward: 40 },
-    { id: "half", text: "Найди 4 приза", now: found.length, goal: 4, reward: 8 },
-    { id: "all", text: "Найди все подарки", now: found.length, goal: items.length, reward: 80 },
-  ];
-
-  $("achievements").replaceChildren(...list.map((a) => {
-    const row = document.createElement("div");
-    const claimed = awards.includes(a.id);
-    row.className = "task";
-    row.innerHTML = `<span>${a.text}<br><small>${Math.min(a.now, a.goal)} из ${a.goal}</small></span>
-      <button class="btn">${claimed ? "✓" : "+" + a.reward + " ⭐"}</button>`;
-    const button = row.querySelector("button");
-    button.disabled = claimed || a.now < a.goal;
-    button.onclick = () => { awards.push(a.id); add(a.reward); };
-    return row;
+  $("questList").replaceChildren(...QUESTS.map((quest) => {
+    const done = awards.includes("quest-" + quest.id);
+    const ready = !quest.manual && opened.has(quest.id);
+    const card = document.createElement("div");
+    card.className = "quest" + (done ? " done" : "");
+    card.innerHTML = `<span class="quest-icon">${quest.icon}</span>
+      <div><b>${quest.title}</b><small>${quest.note}</small></div>
+      <i>+${quest.reward} ⭐</i>
+      <button class="btn">${done ? "Выполнено ✓" : !CHANNEL ? "Скоро" : ready ? "Забрать награду" : quest.go}</button>`;
+    const button = card.querySelector("button");
+    button.disabled = done || !CHANNEL;
+    button.onclick = () => {
+      if (ready) {
+        awards.push("quest-" + quest.id);
+        add(quest.reward);
+        return;
+      }
+      if (window.Telegram?.WebApp?.openTelegramLink && window.Telegram.WebApp.initData) {
+        window.Telegram.WebApp.openTelegramLink(quest.link);
+      } else window.open(quest.link, "_blank");
+      opened.add(quest.id);
+      setTimeout(renderAwards, 3000);
+    };
+    return card;
   }));
 }
 
@@ -644,24 +662,7 @@ function render() {
     return card;
   }));
 
-  const tasks = [
-    { id: "open", text: "Открой 3 сундука", ok: day.opened >= 3, reward: 2 },
-    { id: "play", text: "Сыграй в «Лови комету»", ok: day.played, reward: 1 },
-    { id: "rare", text: "Найди 5 разных призов", ok: found.length >= 5, reward: 2 },
-  ];
-  $("taskList").replaceChildren(...tasks.map((task) => {
-    const row = document.createElement("div");
-    row.className = "task";
-    const claimed = day.done.includes(task.id);
-    row.innerHTML = `<span>${task.text}</span>
-      <button class="btn">${claimed ? "✓" : "+" + task.reward + " ⭐"}</button>`;
-    const button = row.querySelector("button");
-    button.disabled = claimed || !task.ok;
-    button.onclick = () => { day.done.push(task.id); add(task.reward); };
-    return row;
-  }));
-
-  const rewards = [1, 1, 2, 2, 3, 3, 8];
+  const rewards = [1, 1, 1, 1, 2, 2, 3];
   if (calendar.count >= 7 && calendar.date !== today) calendar.count = 0;
   $("calendar").replaceChildren(...rewards.map((reward, i) => {
     const card = document.createElement("button");
@@ -1217,7 +1218,10 @@ function takeRoad() {
   if (!run || jumping || !run.step) return;
   const win = roadWin(run.bet, run.step);
   const { gift, stars } = roadPrize(win);
-  if (gift) gain(gift);
+  if (gift) {
+    gain(gift);
+    window.LIVE?.drop(gift, 1500);
+  }
   money.won += win;
   statWin(3, run.bet, win, gift);
   add(stars);
@@ -1602,6 +1606,7 @@ function runUpgrade() {
   statBet(1, from.value);
   if (win) {
     gain(to);
+    window.LIVE?.drop(to);
     money.won += to.value;
     statWin(1, from.value, to.value, to);
   }

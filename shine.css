@@ -82,3 +82,41 @@ html body .cover i { top: 20px; }
 html body header::after, html body nav::after { content: "" !important; display: block !important; position: absolute !important; left: 10px; right: 10px; top: -13px; height: 24px; background: var(--snow-top) 0 0 / 100% 100% no-repeat; pointer-events: none; animation: none !important; }
 html body header::after { top: -7px; height: 16px; left: 18px; right: 18px; }
 html body header, html body nav { overflow: visible; }
+
+/* сугроб остаётся внутри своей плашки и не лезет поверх верхней и нижней панелей */
+html body main .banner, html body .machine, html body .upPanel, html body .mines-panel, html body .stat, html body .mystats .best,
+html body .mystats .tiles > div, html body .anim-box, html body .fair, html body .redeem, html body #page .banner { isolation: isolate; }
+html body .machine:not(#_s)::before { z-index: 1 !important; }
+/* маленький логотип в шапке */
+html body header .logoText .word-art { height: 20px; }
+
+/* лента LIVE: одна строка */
+#live { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.live-tag { flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; color: #fff; font-size: 11px; }
+.live-tag b { display: flex; align-items: center; gap: 4px; }
+.live-tag i { width: 7px; height: 7px; border-radius: 50%; background: #ff4d4d; }
+.live-tag small { padding: 1px 6px; border: 1px solid #ff4d4d99; border-radius: 99px; color: #ff9a9a; font-size: 9px; font-weight: 800; }
+html:not(.no-anim) .live-tag i { animation: live-blink 1.4s ease-in-out infinite; }
+@keyframes live-blink { 50% { opacity: .3; } }
+.live-row { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.live-row::-webkit-scrollbar { display: none; }
+.live-row p { margin: 8px 2px; color: #ffffff80; font-size: 12px; white-space: nowrap; }
+.live-card { flex: none; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 10px 0 5px; border: 1px solid #ffffff1f; border-radius: 12px; background: #12110d; text-align: left; content-visibility: auto; contain-intrinsic-size: auto 110px 40px; }
+html:not(.no-anim) .live-card { animation: live-in .35s ease-out; }
+@keyframes live-in { from { opacity: 0; transform: translateX(-12px); } }
+.live-card.epic, .live-card.legend { border-color: #ffc94a80; }
+.live-card .stat-gift { display: grid; place-items: center; width: 30px; height: 30px; font-size: 22px; color: #fff; }
+.live-card .gift-art { width: 30px; height: 30px; }
+.live-card b, .live-card em { display: block; max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; line-height: 1.25; }
+.live-card b { color: #fff; font-size: 11px; }
+.live-card em { color: #ffd66b; font-size: 10px; }
+/* задания */
+.quest { position: relative; isolation: isolate; display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 12px; margin: 12px 0; padding: 24px 14px 14px; border: 1px solid #ffffff26; border-radius: 22px; background: linear-gradient(140deg, #1c1910, #0d0c09 65%); text-align: left; }
+.quest-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: #ffffff14; font-size: 28px; }
+.quest b { display: block; color: #fff; font-size: 15px; }
+.quest small { display: block; margin-top: 3px; color: #ffffff8c; font-size: 12px; }
+.quest i { align-self: start; padding: 4px 10px; border-radius: 99px; border: 1px solid #ffc94a99; color: #ffd66b; font-style: normal; font-weight: 800; white-space: nowrap; }
+.quest .btn { grid-column: 1 / -1; width: 100%; margin: 0; }
+.quest.done { opacity: .6; }
+.quest-more { color: #ffffff73; font-size: 13px; text-align: center; }
+html body .quest:not(#_s)::before { content: "" !important; display: block !important; position: absolute !important; z-index: 1; inset: -1px -1px auto -1px !important; width: auto !important; height: 15px !important; border: 0 !important; border-radius: 22px 22px 0 0 !important; background: var(--snow-a) 0 0 / 100% 100% no-repeat !important; pointer-events: none; }
