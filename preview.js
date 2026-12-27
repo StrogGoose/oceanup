@@ -2,9 +2,9 @@
 // Остальные игроки видят только настоящие.
 window.PREVIEW = {
   // свой ID и ID твинков через запятую (ID написан внизу профиля)
-  ids: [5246066513, 5089019032],
+  ids: [5246066513],
   // false, если хочешь увидеть настоящую ленту
-  on: true,
+  on: false,
   names: [
     "vexor", "nexar", "zentry", "veltro", "aerox", "kairo",
     "zenvo", "nuvex", "revox", "xenor", "montero", "luxen",
