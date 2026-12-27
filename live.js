@@ -11,8 +11,24 @@
 
   const box = document.createElement("div"); // не section: секции это вкладки
   box.id = "live";
-  box.innerHTML = `<div class="live-tag"><b><i></i>LIVE</b></div><div class="live-row"></div>`;
-  document.querySelector("main").prepend(box);
+  box.innerHTML = `<div class="live-tag"><b><i></i>LIVE</b><small hidden></small></div><div class="live-row"></div>`;
+  // между шапкой и страницей: остаётся на виду в сундуках и играх
+  const header = document.querySelector("header");
+  header.after(box);
+  // окна игр открываются сразу под лентой
+  const fit = () => {
+    const root = document.documentElement.style;
+    root.setProperty("--live-top", header.offsetHeight + "px");
+    root.setProperty("--head", header.offsetHeight + box.offsetHeight + 4 + "px");
+  };
+  fit();
+  window.addEventListener("resize", () => setTimeout(fit, 50));
+  if (window.ResizeObserver) {
+    const watch = new ResizeObserver(fit);
+    watch.observe(header);
+    watch.observe(box);
+  }
+  setTimeout(fit, 500);
   const row = box.querySelector(".live-row");
 
   function card(d) {
@@ -36,14 +52,28 @@
     else row.replaceChildren(...list.map(card));
   }
 
+  // если сервер не отвечает, админ видит причину прямо под словом LIVE
+  const admin = ADMIN_IDS.includes(tg?.initDataUnsafe?.user?.id);
+  const status = box.querySelector("small");
+  const report = (problem) => {
+    status.hidden = !admin || !problem;
+    status.textContent = problem;
+  };
+  if (!base) report("нет адреса");
+
   async function refresh() {
     // пока ты листаешь ленту или приложение свёрнуто, не обновляем
     if (!base || document.hidden || row.scrollLeft > 10) return;
     try {
-      const answer = await fetch(`${base}/live`);
+      const answer = await fetch(`${base}/live`, { cache: "no-store" });
       const data = await answer.json();
-      if (Array.isArray(data)) shared = data;
-    } catch {}
+      if (Array.isArray(data)) {
+        shared = data;
+        report("");
+      } else report("ошибка " + answer.status);
+    } catch {
+      report("нет связи");
+    }
     draw();
   }
 
@@ -57,8 +87,8 @@
     draw();
     if (!base || !tg?.initData) return;
     fetch(`${base}/drop`, { method: "POST", body: JSON.stringify({ init: tg.initData, gifts }), keepalive: true })
-      .then(refresh)
-      .catch(() => {});
+      .then((answer) => (answer.ok ? refresh() : report("отказ " + answer.status)))
+      .catch(() => report("нет связи"));
   }
 
   // задержка, чтобы лента не выдала приз раньше, чем докрутится анимация
@@ -74,6 +104,6 @@
 
   draw();
   refresh();
-  setInterval(refresh, 20000);
+  setInterval(refresh, 15000);
   document.addEventListener("visibilitychange", refresh);
 })();

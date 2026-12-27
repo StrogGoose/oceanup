@@ -1375,6 +1375,7 @@ const menu = document.createElement("div");
 const backToGames = document.createElement("button");
 backToGames.className = "btn";
 backToGames.textContent = "← Все игры";
+backToGames.style.color = "#151100";
 
 const parts = [...gamesTab.children];
 const split = parts.indexOf(pairTitle);
@@ -1691,7 +1692,8 @@ menu.append(upEntry);
 
 // ===== ШАПКА: всегда сверху, в том числе в сундуке и апгрейде =====
 const header = document.querySelector("header");
-const fitHeader = () => document.documentElement.style.setProperty("--head", header.offsetHeight + 12 + "px");
+const fitHeader = () => document.documentElement.style.setProperty("--head",
+  header.offsetHeight + (document.getElementById("live")?.offsetHeight ?? 8) + 4 + "px");
 new ResizeObserver(fitHeader).observe(header);
 fitHeader();
 // нажатие на аватарку закрывает открытую страницу и ведёт в профиль

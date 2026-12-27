@@ -91,7 +91,9 @@ html body .machine:not(#_s)::before { z-index: 1 !important; }
 html body header .logoText .word-art { height: 20px; }
 
 /* лента LIVE: одна строка */
-#live { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+#live { display: flex; align-items: center; gap: 8px; position: sticky; top: var(--live-top, 64px); z-index: 6; margin: 0; padding: 14px 14px 6px; background: #050403; }
+.live-tag small { color: #ff9a9a; font-size: 9px; white-space: nowrap; }
+.live-tag small[hidden] { display: none; }
 .live-tag { flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; color: #fff; font-size: 11px; }
 .live-tag b { display: flex; align-items: center; gap: 4px; }
 .live-tag i { width: 7px; height: 7px; border-radius: 50%; background: #ff4d4d; }
