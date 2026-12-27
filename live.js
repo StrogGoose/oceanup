@@ -1,6 +1,7 @@
 // лента LIVE: настоящие выпадения игроков, их хранит воркер (worker.js)
 (() => {
-  const base = String(window.STARTON?.checkUrl || "").trim().replace(/\/+$/, "");
+  // если в starton.js адрес пустой, берём адрес воркера отсюда
+  const base = String(window.STARTON?.checkUrl || "https://proud-butterfly-380e.misaborisenko835.workers.dev").trim().replace(/\/+$/, "");
   const LIMIT = 20;
   const byName = new Map(items.map((i) => [i.name, i]));
   const tg = window.Telegram?.WebApp;

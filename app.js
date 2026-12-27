@@ -529,9 +529,9 @@ const awards = load("awards", []);
 
 // ================= ЗАДАНИЯ =================
 // чтобы добавить задание, допиши строку в этот список
-const CHANNEL = String(window.STARTON?.channel || "").replace("@", "").trim();
+const CHANNEL = String(window.STARTON?.channel || "starton_live").replace("@", "").trim();
 // адрес сервера проверки (worker.js). Пока пусто, подписка засчитывается на слово
-const CHECK_URL = String(window.STARTON?.checkUrl || "").trim();
+const CHECK_URL = String(window.STARTON?.checkUrl || "https://proud-butterfly-380e.misaborisenko835.workers.dev").trim();
 const questStatus = {};
 async function checkQuest(quest) {
   const answer = await fetch(CHECK_URL, { method: "POST", body: window.Telegram?.WebApp?.initData || "" });
