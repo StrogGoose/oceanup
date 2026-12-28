@@ -1,7 +1,7 @@
 // Сохранение прогресса: главная копия лежит на сервере (воркер), по ID аккаунта Telegram.
 // Один аккаунт в любых клиентах (Telegram, AyuGram, компьютер) видит одно и то же.
 (() => {
-  const keys = ["coins", "oceanup", "day", "calendar", "xp", "awards", "seen", "found", "money", "fishing", "pairs", "codes", "stats30"];
+  const keys = ["coins", "oceanup", "day", "calendar", "xp", "awards", "seen", "found", "money", "fishing", "pairs", "codes", "stats30", "rocket"];
   const url = String(window.STARTON?.checkUrl || "https://proud-butterfly-380e.misaborisenko835.workers.dev").trim().replace(/\/+$/, "") + "/sync";
   // до этой даты старый прогресс устройства один раз объединяется с основным
   const MERGE_UNTIL = Date.parse("2027-01-11");
@@ -22,7 +22,7 @@
     if (started) return;
     started = true;
     // по очереди: игре «Шторм» нужен уже загруженный app.js
-    ["app.js?v=103", "storm.js?v=103", "quests.js?v=1", "live.js?v=101"].forEach((src) => {
+    ["app.js?v=106", "storm.js?v=103", "rocket.js?v=2", "quests.js?v=1", "live.js?v=105"].forEach((src) => {
       const script = document.createElement("script");
       script.src = src;
       script.async = false;
@@ -101,6 +101,7 @@
       codes: (x, y) => ({ ...x, ...y }),
       fishing: (x, y) => ((x.next || 0) >= (y.next || 0) ? x : y),
       pairs: (x, y) => ((x.next || 0) >= (y.next || 0) ? x : y),
+      rocket: (x, y) => ((x.free || "") >= (y.free || "") ? { ...y, ...x, best: Math.max(x.best || 0, y.best || 0) } : { ...x, ...y, best: Math.max(x.best || 0, y.best || 0) }),
       day: (x, y) => (x.date !== y.date ? later(x, y)
         : { date: x.date, opened: Math.max(x.opened || 0, y.opened || 0), played: x.played || y.played, done: union(x.done, y.done) }),
       calendar: (x, y) => (x.date === y.date ? ((x.count || 0) >= (y.count || 0) ? x : y) : later(x, y)),

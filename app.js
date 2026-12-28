@@ -450,7 +450,8 @@ if (user?.photo_url) {
 
 // ================= МОЯ СТАТИСТИКА ЗА 30 ДНЕЙ =================
 // день: [оборот, раундов, выигрышей, раундов по играм, лучший выигрыш [сумма, ставка, игра, подарок]]
-const GAMES = [["Сундуки", "🎁"], ["Апгрейд", "💎"], ["Звёздные мины", "💣"], ["Звёздный путь", "🚀"], ["Звездопад", "🌠"]];
+const GAMES = [["Сундуки", "🎁"], ["Апгрейд", "💎"], ["Звёздные мины", "💣"], ["Звёздный путь", "🚀"], ["Звездопад", "🌠"],
+  ["Рыбалка", "☄️"], ["Найди пару", "🧠"], ["Ракета", "🚀"]];
 const history30 = load("stats30", {});
 const todayStats = () => {
   const now = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
@@ -461,7 +462,7 @@ function statBet(game, bet) {
   const d = todayStats();
   d[0] += bet;
   d[1]++;
-  d[3][game]++;
+  d[3][game] = (d[3][game] || 0) + 1; // в старых днях новых игр ещё нет
   save("stats30", history30);
 }
 let openedChest = "";
@@ -483,7 +484,7 @@ function renderStats() {
   const days = Object.values(history30);
   const sum = (n) => days.reduce((total, d) => total + d[n], 0);
   const rounds = sum(1);
-  const byGame = GAMES.map((_, g) => days.reduce((total, d) => total + d[3][g], 0));
+  const byGame = GAMES.map((_, g) => days.reduce((total, d) => total + (d[3][g] || 0), 0));
   const favorite = byGame.indexOf(Math.max(...byGame));
   const best = days.map((d) => d[4]).filter(Boolean).sort((a, b) => b[0] - a[0])[0];
   let top = `<div class="best empty"><span>Лучший выигрыш</span><em>Пока пусто. Открой сундук или сыграй</em></div>`;
@@ -507,7 +508,8 @@ fairBox.className = "fair";
 fairBox.innerHTML = `<summary>🛡 Честная игра</summary>
   <p>Шанс каждого приза написан внутри сундука, шанс апгрейда показан до нажатия.</p>
   <p>Сундук в среднем возвращает ${Math.round(PAYBACK * 100)}% цены, поэтому на длинной дистанции звёзды убывают.</p>
-  <p>Результат выбирается случайно на твоём устройстве. Звёзды игровые: их нельзя купить или вывести.</p>`;
+  <p>Ракета: раунд общий, взрыв выбирает сервер, шанс долететь до ×N равен 95% / N.</p>
+  <p>В остальных играх результат выбирается случайно на твоём устройстве. Звёзды игровые: их нельзя купить или вывести.</p>`;
 $("profile").append(fairBox);
 
 function renderProfile() {
@@ -1427,7 +1429,7 @@ menu.append(roadButton);
 
 // обложки игр: крупный подарок и три вокруг, как у сундуков
 const GAME_ART = [["🏆", "💎,🍾,🎀", "#14607a"], ["🎁", "💝,💖,🌹", "#8a2f6b"], ["💎", "🍀,💍,👜", "#2b4bbd"],
-  ["🚀", "💎,🧢,🍑", "#3b2f8f"], ["🧢", "💍,🐈‍⬛,💖", "#8a5a12"], ["💖", "🍀,🐸,💎", "#7a2450"]];
+  ["🎩", "💎,🧢,🍑", "#3b2f8f"], ["🧢", "💍,🐈‍⬛,💖", "#8a5a12"], ["💖", "🍀,🐸,💎", "#7a2450"], ["🚀", "💎,🍀,🧢", "#5a1f7a"]];
 function gameCover(card, i) {
   const [main, side, tone] = GAME_ART[i];
   Object.assign(card.dataset, { main, side });

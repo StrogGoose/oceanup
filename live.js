@@ -106,7 +106,7 @@
     queue.get(delay).push(win);
   };
   // сколько длится анимация в каждой игре (номера игр как в статистике)
-  const WAIT = [9000, 9000, 800, 1500, 7000, 800, 800];
+  const WAIT = [9000, 9000, 800, 1500, 7000, 800, 800, 400];
   window.LIVE = {
     drop(gift, delay = 9000, from = {}) {
       push(delay, { g: gift.name, ...from });
