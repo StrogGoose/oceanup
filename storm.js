@@ -500,6 +500,7 @@ if (typeof document !== "undefined") (() => {
     }
     controls();
   };
+  gameCover(entry, 5);
   menu.append(entry);
 
   const style = document.createElement("style");

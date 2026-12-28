@@ -166,7 +166,7 @@
     image.dataset.gift = emoji;
     element.replaceChildren(image);
   }
-  const CARDS = "#chestList > .banner, .chestArt, .admin-preview";
+  const CARDS = "#chestList > .banner, .chestArt, .admin-preview, .banner.game[data-main]";
   const scan = (node) => {
     if (node.nodeType !== 1) return;
     if (node.matches(PLACES)) dress(node);
@@ -211,6 +211,11 @@ html body #chestList .banner > span:last-child { align-items: stretch; padding: 
 html body #chestList .banner small, html body #chestList .banner b { text-align: left; }
 html body #chestList .banner b { font-size: 12px; min-height: 2.5em; }
 html body #chestList .banner em { align-self: flex-end; margin-top: 6px; padding: 7px 16px; font-size: 14px; font-weight: 800; }
+
+/* карточки игр */
+html body .gameMenu .banner.game { padding: 0 0 12px; gap: 0; aspect-ratio: auto; }
+html body .gameMenu .banner.game::before { display: none; }
+html body .gameMenu .banner.game > span:last-child { padding: 8px 8px 0; }
 
 /* последняя карточка на всю ширину: обложка пониже */
 html body #chestList .banner:last-child:nth-child(odd) .cover { aspect-ratio: 2 / 1.15; }

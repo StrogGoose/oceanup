@@ -91,7 +91,7 @@
     draw();
     if (!base || !tg?.initData) return;
     for (let i = 0; i < wins.length; i += 20) {
-      fetch(`${base}/drop`, { method: "POST", body: JSON.stringify({ init: tg.initData, wins: wins.slice(i, i + 20) }), keepalive: true })
+      fetch(`${base}/drop`, { method: "POST", body: JSON.stringify({ init: tg.initData, wins: wins.slice(i, i + 20), gifts: wins.slice(i, i + 20).filter((w) => w.g).map((w) => w.g) }), keepalive: true })
         .then((answer) => (answer.ok ? refresh() : report("отказ " + answer.status)))
         .catch(() => report("нет связи"));
     }
@@ -118,6 +118,6 @@
 
   draw();
   refresh();
-  setInterval(refresh, 15000);
+  setInterval(refresh, 30000);
   document.addEventListener("visibilitychange", refresh);
 })();

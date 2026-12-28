@@ -1425,6 +1425,16 @@ roadButton.innerHTML = `<span class="upArrow">${HERO_EMOJI}</span><span><small>�
 roadButton.onclick = () => showGame(roadBox);
 menu.append(roadButton);
 
+// обложки игр: крупный подарок и три вокруг, как у сундуков
+const GAME_ART = [["🏆", "💎,🍾,🎀", "#14607a"], ["🎁", "💝,💖,🌹", "#8a2f6b"], ["💎", "🍀,💍,👜", "#2b4bbd"],
+  ["🚀", "💎,🧢,🍑", "#3b2f8f"], ["🧢", "💍,🐈‍⬛,💖", "#8a5a12"], ["💖", "🍀,🐸,💎", "#7a2450"]];
+function gameCover(card, i) {
+  const [main, side, tone] = GAME_ART[i];
+  Object.assign(card.dataset, { main, side });
+  card.style.setProperty("--tone", tone);
+}
+[...menu.querySelectorAll(".banner")].forEach(gameCover);
+
 backToGames.onclick = () => showGame(null);
 menu.classList.add("gameMenu");
 minesBox.querySelector(".mines-head")?.setAttribute("data-art", "mines");
@@ -1694,6 +1704,7 @@ upEntry.className = "banner game upBanner";
 upEntry.dataset.art = "upgrade";
 upEntry.innerHTML = `<span class="upArrow">🔱</span><span><small>⚡ Рискни подарком</small><b>АПГРЕЙД</b><em>Подарки ⬆</em></span>`;
 upEntry.onclick = () => openUpgrade();
+gameCover(upEntry, 4);
 menu.append(upEntry);
 
 // ===== ШАПКА: всегда сверху, в том числе в сундуке и апгрейде =====

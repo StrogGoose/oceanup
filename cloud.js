@@ -22,7 +22,7 @@
     if (started) return;
     started = true;
     // по очереди: игре «Шторм» нужен уже загруженный app.js
-    ["app.js?v=98", "storm.js?v=78", "live.js?v=98"].forEach((src) => {
+    ["app.js?v=103", "storm.js?v=103", "quests.js?v=1", "live.js?v=101"].forEach((src) => {
       const script = document.createElement("script");
       script.src = src;
       script.async = false;
@@ -126,6 +126,42 @@
     cloud.getItems(keys, (error, data) => done(error ? {} : Object.fromEntries(Object.entries(data).filter(([, v]) => v))));
   });
 
+  // пока на воркере нет /sync: сохраняем по-старому, в облако Telegram
+  function oldCloud() {
+    if (!cloud) return start();
+    const timeout = setTimeout(start, 4000);
+    cloud.getItems([...keys, "stamp"], (error, data) => {
+      clearTimeout(timeout);
+      // если облако не ответило, не перезаписываем его
+      if (error || started) return start();
+      say("Прогресс синхронизируется с Telegram");
+      const cloudStamp = Number(data.stamp || 0);
+      let localStamp = Number(localStorage.getItem("stamp") || 0);
+      if (cloudStamp > localStamp) {
+        keys.forEach((key) => data[key] && put(key, data[key]));
+        put("stamp", cloudStamp);
+      } else {
+        if (!localStamp && localStorage.getItem("coins") !== null) put("stamp", (localStamp = Date.now()));
+        keys.forEach((key) => {
+          const value = localStorage.getItem(key);
+          if (value !== null) cloud.setItem(key, value);
+        });
+        if (localStamp) cloud.setItem("stamp", String(localStamp));
+      }
+      Storage.prototype.setItem = function (key, value) {
+        const changed = this.getItem(key) !== String(value);
+        original.call(this, key, value);
+        if (this === localStorage && changed && keys.includes(key)) {
+          const stamp = String(Date.now());
+          original.call(this, "stamp", stamp);
+          cloud.setItem(key, String(value));
+          cloud.setItem("stamp", stamp);
+        }
+      };
+      start();
+    });
+  }
+
   async function begin() {
     try { meta = JSON.parse(localStorage.getItem("syncMeta")); } catch {}
     // на этом устройстве играли под другим аккаунтом: его прогресс не берём
@@ -153,14 +189,13 @@
     } catch {
       say("Нет связи с сервером, прогресс пока на этом устройстве");
       // метку первого входа не сохраняем: объединим, когда сервер ответит
-      if (first) return watch(true);
+      if (first) return oldCloud();
     }
     remember();
-    watch(false);
+    watch();
   }
 
-  function watch(offlineFirst) {
-    if (!offlineFirst) {
+  function watch() {
       Storage.prototype.setItem = function (key, value) {
         const synced = this === localStorage && keys.includes(key);
         if (synced && frozen) return;
@@ -171,13 +206,12 @@
         remember();
         cloud?.setItem(key, String(value));
         clearTimeout(timer);
-        timer = setTimeout(push, 800);
+        timer = setTimeout(push, 2000);
       };
       document.addEventListener("visibilitychange", () => (document.hidden ? push(true) : check()));
-      setInterval(() => document.hidden || check(), 20000);
-    }
+      setInterval(() => document.hidden || check(), 120000);
     start();
-    if (!offlineFirst) push();
+    push();
   }
 
   begin();
